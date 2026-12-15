@@ -3,82 +3,121 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
+import { Icon, LogoMark } from "@/components/ui";
 
-const BROWN = "#3b2416", ORANGE = "#e07b39";
+const BROWN = "#4A2A18", BROWN2 = "#6B3A1F", ORANGE = "#E67E22", CREAM = "#FDF6EC";
 
-function LogoMark(){
- return <svg viewBox="0 0 96 72" width="84" height="63" role="img" aria-label="شعار أكاديمية النور العربية">
-  <path d="M48 14 C38 6 22 4 10 8 V58 C22 54 38 56 48 64 C58 56 74 54 86 58 V8 C74 4 58 6 48 14Z" fill="#fff" stroke={BROWN} strokeWidth="4" strokeLinejoin="round"/>
-  <path d="M48 14 V64" stroke={BROWN} strokeWidth="4"/>
-  <path d="M18 20 C27 17 37 18 43 22 M18 32 C27 29 37 30 43 34 M18 44 C27 41 37 42 43 46" stroke="#d9c29a" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
-  <text x="66" y="44" textAnchor="middle" fontSize="21" fontWeight="900" fill={ORANGE} fontFamily="inherit">AL</text>
- </svg>;
+const fieldWrap: React.CSSProperties = { position: "relative" };
+const fieldIcon: React.CSSProperties = {
+  position: "absolute", insetInlineStart: 14, top: "50%", transform: "translateY(-50%)",
+  color: "#A08B78", display: "grid", placeItems: "center", pointerEvents: "none",
+};
+const field: React.CSSProperties = {
+  width: "100%", padding: "13px 16px", paddingInlineStart: 46, borderRadius: 12,
+  border: "1.5px solid #E3DCD2", background: "#FBFAF7", fontSize: 15.5,
+};
+const label: React.CSSProperties = { display: "block", fontWeight: 800, color: BROWN, margin: "16px 0 7px", fontSize: 14.5 };
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+      strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+      <path d="M12 14.5v2.5" />
+    </svg>
+  );
 }
-function TrustBadges(){
- return <div className="row" style={{justifyContent:"center",gap:8,marginTop:18}}>
-  <span className="badge">👥 +12,000 متعلم</span>
-  <span className="badge">🏆 شهادات إتمام</span>
-  <span className="badge">🎁 درس تجريبي مجاني</span>
-  <span className="badge">⭐ تقييم 4.9</span>
- </div>;
-}
 
-export default function Register(){
- const {register}=useStore(); const router=useRouter();
- const [f,setF]=useState({name:"",email:"",phone:"",pw:"",pw2:"",role:"student"});
- const [err,setErr]=useState(""); const [show,setShow]=useState(false);
- const submit=async(e:any)=>{e.preventDefault();
-  if(f.pw!==f.pw2){setErr("كلمتا المرور غير متطابقتين، تحقق منهما وحاول مرة أخرى.");return;}
-  const r=await register(f.name,f.email,f.pw,f.role);
-  if(r){setErr(r);return;} router.push(`/dashboard/${f.role}`);};
- return <div className="wrap" style={{padding:"44px 18px 60px",maxWidth:540}}>
- <div className="card" style={{padding:"34px 30px",borderTop:`5px solid ${ORANGE}`}}>
-  <div style={{textAlign:"center"}}>
-   <LogoMark/>
-   <div style={{fontWeight:900,color:BROWN,fontSize:19}}>أكاديمية النور العربية</div>
-   <div className="mut" style={{fontSize:13,fontWeight:700}}>Arabic Light Academy</div>
-  </div>
-  <h1 style={{textAlign:"center",color:BROWN,marginBottom:2}}>إنشاء حساب جديد</h1>
-  <p className="mut" style={{textAlign:"center",marginTop:0}}>
-   ابدأ رحلتك مع العربية والقرآن والتجويد — واحجز درسك التجريبي المجاني</p>
-  <form onSubmit={submit}>
-   <label>الاسم الكامل</label>
-   <input required value={f.name} onChange={e=>setF({...f,name:e.target.value})} placeholder="اسمك الكريم"/>
-   <label>البريد الإلكتروني</label>
-   <input required type="email" value={f.email} onChange={e=>setF({...f,email:e.target.value})} placeholder="you@email.com"/>
-   <label>رقم الهاتف / واتساب</label>
-   <input required type="tel" value={f.phone} onChange={e=>setF({...f,phone:e.target.value})} placeholder="+20 100 000 0000"/>
-   <label>كلمة المرور</label>
-   <div className="row" style={{gap:8}}>
-    <input className="grow" required type={show?"text":"password"} minLength={6} value={f.pw}
-     onChange={e=>setF({...f,pw:e.target.value})} placeholder="6 أحرف على الأقل"/>
-    <button type="button" className="btn ghost small" style={{padding:"10px 14px"}}
-     onClick={()=>setShow(!show)} aria-label={show?"إخفاء كلمة المرور":"إظهار كلمة المرور"}>
-     {show?"🙈 إخفاء":"👁️ إظهار"}</button>
-   </div>
-   <label>تأكيد كلمة المرور</label>
-   <input required type={show?"text":"password"} minLength={6} value={f.pw2}
-    onChange={e=>setF({...f,pw2:e.target.value})} placeholder="أعد كتابة كلمة المرور"/>
-   <label>نوع الحساب</label>
-   <select value={f.role} onChange={e=>setF({...f,role:e.target.value})}>
-    <option value="student">🎓 طالب</option>
-    <option value="instructor">🧑‍🏫 محاضر</option>
-   </select>
-   {err&&<p style={{color:"#dc2626"}}>{err}</p>}
-   <label style={{fontWeight:500,lineHeight:1.9}}>
-    <input type="checkbox" required style={{width:"auto"}}/> أوافق على الشروط والأحكام وسياسة الخصوصية</label>
-   <button className="btn amber" style={{width:"100%",justifyContent:"center",marginTop:14,fontSize:16,padding:"12px 18px"}}>
-    إنشاء الحساب وحجز الدرس التجريبي</button>
-  </form>
-  <div className="row" style={{margin:"18px 0 12px",gap:12}}>
-   <hr className="grow" style={{borderColor:"#eadfc8"}}/><span className="mut" style={{fontSize:13}}>أو</span>
-   <hr className="grow" style={{borderColor:"#eadfc8"}}/>
-  </div>
-  <button className="btn ghost" style={{width:"100%",justifyContent:"center"}}
-   onClick={()=>alert("تسجيل Google يُفعّل من إعدادات Supabase Auth")}>
-   <span style={{fontWeight:900,color:"#4285f4"}}>G</span> إنشاء حساب بحساب Google</button>
-  <p className="mut" style={{textAlign:"center"}}>لديك حساب بالفعل؟{" "}
-   <Link href="/login" style={{color:ORANGE,fontWeight:800}}>سجّل الدخول</Link></p>
-  <TrustBadges/>
- </div></div>;
+export default function Register() {
+  const { register } = useStore();
+  const router = useRouter();
+  const [f, setF] = useState({ name: "", email: "", phone: "", pw: "", pw2: "" });
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (f.pw !== f.pw2) { setErr("كلمتا المرور غير متطابقتين، تحقق منهما وحاول مرة أخرى."); return; }
+    setErr(""); setBusy(true);
+    const r = await register(f.name.trim(), f.email.trim(), f.pw, "student");
+    setBusy(false);
+    if (r) { setErr("تعذر إنشاء الحساب، قد يكون البريد مسجلًا من قبل. جرّب تسجيل الدخول أو استخدم بريدًا آخر."); return; }
+    router.push("/dashboard/student");
+  };
+
+  return (
+    <section style={{ background: CREAM, minHeight: "100vh", display: "grid", placeItems: "center", padding: "40px 18px 56px" }}>
+      <div style={{ width: "100%", maxWidth: 540, background: "#fff", borderRadius: 20, overflow: "hidden", boxShadow: "0 18px 48px rgba(74,42,24,.16)", border: "1px solid #F0E4D2" }}>
+        <div style={{ background: `linear-gradient(135deg, ${BROWN}, ${BROWN2})`, padding: "30px 24px 24px", textAlign: "center" }}>
+          <div style={{ display: "grid", placeItems: "center" }}><LogoMark size={76} /></div>
+          <div style={{ color: "#fff", fontWeight: 900, fontSize: 20, marginTop: 8 }}>Arabic Light Academy</div>
+          <div style={{ color: "#F2C894", fontWeight: 700, fontSize: 13.5 }}>أكاديمية أرابيك لايت</div>
+        </div>
+
+        <div style={{ padding: "28px 34px 34px" }}>
+          <h1 style={{ color: BROWN, fontSize: 30, textAlign: "center", margin: "0 0 6px" }}>أنشئ حسابك</h1>
+          <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, margin: "0 auto 10px" }} />
+          <p className="mut" style={{ textAlign: "center", margin: 0, lineHeight: 1.9 }}>
+            ابدأ رحلتك مع العربية والقرآن والتجويد، واحجز درسك التجريبي المجاني.
+          </p>
+
+          <form onSubmit={submit}>
+            <label style={label} htmlFor="reg-name">الاسم الكامل</label>
+            <div style={fieldWrap}>
+              <span style={fieldIcon}><Icon name="users" size={19} /></span>
+              <input id="reg-name" style={field} required value={f.name} onChange={set("name")} placeholder="اسمك الكريم" />
+            </div>
+
+            <label style={label} htmlFor="reg-email">البريد الإلكتروني</label>
+            <div style={fieldWrap}>
+              <span style={fieldIcon}><Icon name="mail" size={19} /></span>
+              <input id="reg-email" style={field} type="email" required dir="ltr" value={f.email} onChange={set("email")} placeholder="you@email.com" />
+            </div>
+
+            <label style={label} htmlFor="reg-phone">رقم الهاتف / واتساب</label>
+            <div style={fieldWrap}>
+              <span style={fieldIcon}><Icon name="phone" size={19} /></span>
+              <input id="reg-phone" style={field} type="tel" required dir="ltr" value={f.phone} onChange={set("phone")} placeholder="+20 1xx xxx xxxx" />
+            </div>
+
+            <label style={label} htmlFor="reg-pw">كلمة المرور</label>
+            <div style={fieldWrap}>
+              <span style={fieldIcon}><LockIcon /></span>
+              <input id="reg-pw" style={field} type="password" required minLength={6} value={f.pw} onChange={set("pw")} placeholder="6 أحرف على الأقل" />
+            </div>
+
+            <label style={label} htmlFor="reg-pw2">تأكيد كلمة المرور</label>
+            <div style={fieldWrap}>
+              <span style={fieldIcon}><Icon name="check" size={19} /></span>
+              <input id="reg-pw2" style={field} type="password" required minLength={6} value={f.pw2} onChange={set("pw2")} placeholder="أعد كتابة كلمة المرور" />
+            </div>
+
+            {err && (
+              <p role="alert" style={{ background: "#FDECEC", color: "#B42318", border: "1px solid #F5C6C0", borderRadius: 12, padding: "10px 14px", margin: "16px 0 0", lineHeight: 1.8 }}>{err}</p>
+            )}
+
+            <button type="submit" disabled={busy}
+              style={{ width: "100%", marginTop: 22, padding: "14px 18px", border: 0, borderRadius: 12, cursor: "pointer",
+                background: `linear-gradient(135deg, ${ORANGE}, #D35400)`, color: "#fff",
+                fontFamily: "inherit", fontWeight: 900, fontSize: 17, boxShadow: "0 10px 24px rgba(230,126,34,.35)" }}>
+              {busy ? "جارٍ إنشاء الحساب…" : "إنشاء حساب"}
+            </button>
+
+            <p className="mut" style={{ textAlign: "center", fontSize: 13.5, lineHeight: 1.9, margin: "14px 0 0" }}>
+              بإنشاء الحساب أنت توافق على{" "}
+              <Link href="/terms" style={{ color: ORANGE, fontWeight: 800 }}>الشروط والأحكام</Link>
+              {" "}و<Link href="/privacy" style={{ color: ORANGE, fontWeight: 800 }}>سياسة الخصوصية</Link>.
+            </p>
+          </form>
+
+          <p className="mut" style={{ textAlign: "center", margin: "18px 0 0" }}>
+            لديك حساب بالفعل؟{" "}
+            <Link href="/login" style={{ color: ORANGE, fontWeight: 900 }}>تسجيل الدخول</Link>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
 }

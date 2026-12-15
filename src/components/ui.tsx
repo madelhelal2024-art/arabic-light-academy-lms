@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { useStore, courseProgress } from "@/lib/store";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useStore } from "@/lib/store";
 import { instructors } from "@/lib/seed";
 
 export const inst = (id: string) => instructors.find((i) => i.id === id) || instructors[0];
@@ -38,6 +39,9 @@ const P: Record<string, React.ReactNode> = {
   calendar: <><rect x="3.5" y="5" width="17" height="16" rx="2.5" /><path d="M3.5 10h17M8 3v4m8-4v4" /></>,
   doc: <><path d="M7 3h7l4 4v14H7Z" /><path d="M14 3v4h4M10 12h5m-5 4h5" /></>,
   star: <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z" />,
+  chevup: <path d="m6 15 6-6 6 6" />,
+  logout: <><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3" /><path d="m16 17 5-5-5-5M21 12H9" /></>,
+  home: <><path d="m3 10.5 9-7.5 9 7.5" /><path d="M5 9.5V21h14V9.5" /></>,
 };
 export function Icon({ name, size }: { name: string; size?: number }) {
   return (
@@ -49,67 +53,82 @@ export function Icon({ name, size }: { name: string; size?: number }) {
   );
 }
 
-/* ================= logo: open book, orange/grey, AL ================= */
-export function LogoMark({ size = 48 }: { size?: number }) {
+
+/* ================= logo: open book, orange/grey, AL (mark alone) ================= */
+export function LogoMark({ size = 48, light = false }: { size?: number; light?: boolean }) {
+  const ink = light ? "#ffffff" : "#3b2416";
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label="Arabic Light Academy">
-      {/* rising light above the book */}
-      <circle cx="32" cy="7.5" r="3.6" fill="#e07b39" />
-      <g stroke="#e07b39" strokeWidth="2.2" strokeLinecap="round">
+      <circle cx="32" cy="7.5" r="3.6" fill="#e67e22" />
+      <g stroke="#e67e22" strokeWidth="2.2" strokeLinecap="round">
         <path d="M32 0.8v2.4M21.5 3.4l1.7 1.7M42.5 3.4l-1.7 1.7" />
       </g>
-      {/* left page — grey */}
       <path d="M32 20C25.5 14.6 16.5 12.6 6.5 14.6v34C16.5 46.6 25.5 48.6 32 54Z"
-        fill="#e8e4de" stroke="#6b7280" strokeWidth="2.4" strokeLinejoin="round" />
-      {/* right page — orange */}
+        fill={light ? "rgba(255,255,255,.16)" : "#e8e4de"}
+        stroke={light ? "#ffffff" : "#6b7280"} strokeWidth="2.4" strokeLinejoin="round" />
       <path d="M32 20c6.5-5.4 15.5-7.4 25.5-5.4v34C47.5 46.6 38.5 48.6 32 54Z"
-        fill="#e07b39" stroke="#c96427" strokeWidth="2.4" strokeLinejoin="round" />
-      {/* page lines */}
-      <g stroke="#9aa0a8" strokeWidth="2" strokeLinecap="round">
+        fill="#e67e22" stroke={light ? "#ffffff" : "#c96427"} strokeWidth="2.4" strokeLinejoin="round" />
+      <g stroke={light ? "rgba(255,255,255,.75)" : "#9aa0a8"} strokeWidth="2" strokeLinecap="round">
         <path d="M12 23.5c4.6-.8 9-.3 13 1.6M12 30.5c4.6-.8 9-.3 13 1.6" />
       </g>
       <g stroke="#fff3e6" strokeWidth="2" strokeLinecap="round" opacity=".85">
         <path d="M52 23.5c-4.6-.8-9-.3-13 1.6M52 30.5c-4.6-.8-9-.3-13 1.6" />
       </g>
-      {/* AL monogram across the spread */}
       <text x="19" y="46" textAnchor="middle" fontFamily="Cairo, sans-serif"
-        fontWeight="900" fontSize="17" fill="#3b2416">A</text>
+        fontWeight="900" fontSize="17" fill={ink}>A</text>
       <text x="45" y="46" textAnchor="middle" fontFamily="Cairo, sans-serif"
         fontWeight="900" fontSize="17" fill="#ffffff">L</text>
-      <path d="M32 20v34" stroke="#3b2416" strokeWidth="2" opacity=".35" />
+      <path d="M32 20v34" stroke={ink} strokeWidth="2" opacity=".35" />
     </svg>
   );
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+/* Logo alone, no wordmark beside it (as on the original). */
+export function Logo({ light = false, size = 36 }: { light?: boolean; size?: number }) {
   return (
     <Link href="/" className="logo" aria-label="Arabic Light Academy">
-      <span className="mark"><LogoMark /></span>
-      <span className="logo-text">
-        <b style={light ? { color: "#fff" } : undefined}>Arabic Light Academy</b>
-        <small>أكاديمية أرابيك لايت</small>
+      <span className="mark" style={{ width: size, height: size }}>
+        <LogoMark size={size} light={light} />
       </span>
     </Link>
   );
 }
 
-/* ================= header ================= */
-const NAV: [string, string, boolean?][] = [
-  ["التصنيفات", "/courses", true],
+/* ================= header + left drawer ================= */
+const NAV: [string, string][] = [
   ["الرئيسية", "/"],
-  ["البرامج", "/#programs"],
   ["من نحن", "/about"],
   ["الدورات", "/courses"],
+  ["الأسعار", "/pricing"],
+  ["المدونة", "/blog"],
+  ["الأسئلة الشائعة", "/faq"],
+  ["الجلسات المباشرة", "/live"],
   ["المكتبة", "/books"],
-  ["المدونة", "/#blog"],
-  ["الأسعار", "/#pricing"],
+  ["آراء العملاء", "/testimonials"],
+  ["معرض الصور", "/gallery"],
   ["تواصل معنا", "/contact"],
+  ["سياسة الخصوصية", "/privacy"],
+  ["الشروط والأحكام", "/terms"],
 ];
 
 export function Header() {
-  const { state, toggleDark, logout } = useStore();
+  const { state, logout } = useStore();
   const [open, setOpen] = useState(false);
   const [en, setEn] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open ]);
+
   const switchLang = () => {
     const h = document.documentElement;
     const next = !en;
@@ -117,55 +136,63 @@ export function Header() {
     h.lang = next ? "en" : "ar";
     h.dir = next ? "ltr" : "rtl";
   };
+  const close = () => setOpen(false);
+
   return (
     <header className="top">
       <div className="wrap topbar">
-        <Logo />
-        <nav className="main grow" aria-label="التنقل الرئيسي">
-          {NAV.map(([label, href, chev]) => (
-            <Link key={label} href={href}>
-              {label}
-              {chev && <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P.chev}</svg>}
-            </Link>
-          ))}
-        </nav>
-        <div className="header-actions">
-          <button className="lang-switch" onClick={switchLang} aria-label="Switch language / تبديل اللغة">
-            <Icon name="globe" size={15} />{en ? "AR" : "EN"}
+        <Logo size={36} />
+        <button className="burger-btn" onClick={() => setOpen(true)}
+          aria-label="القائمة" aria-expanded={open} aria-haspopup="true">
+          <Icon name="menu" size={24} />
+        </button>
+      </div>
+
+      {open && <div className="drawer-overlay" onClick={close} aria-hidden="true" />}
+      <aside className={`drawer${open ? " open" : ""}`} aria-hidden={!open}
+        aria-label="قائمة التنقل">
+        <div className="drawer-head">
+          <Logo size={34} />
+          <button className="drawer-close" onClick={close} aria-label="إغلاق القائمة">
+            <Icon name="x" size={20} />
           </button>
-          <button className="icon-btn" onClick={toggleDark}
-            aria-label={state.dark ? "الوضع الفاتح" : "الوضع الليلي"} title={state.dark ? "فاتح" : "ليلي"}>
-            <Icon name={state.dark ? "sun" : "moon"} />
-          </button>
+        </div>
+
+        <div className="drawer-welcome">
           {state.user ? (
             <>
-              <Link className="user-chip" href={`/dashboard/${state.user.role}`}>
-                <span className="avatar">{(state.user.name || "ط").trim().charAt(0)}</span>
-                {state.user.name}
+              <p className="drawer-welcome-title">أهلًا بك، {state.user.name}</p>
+              <Link className="drawer-btn outline" href={`/dashboard/${state.user.role}`} onClick={close}>
+                لوحة التحكم
               </Link>
-              <button className="btn ghost small" onClick={logout}>خروج</button>
+              <button className="drawer-btn orange" onClick={() => { close(); logout(); }}>
+                <Icon name="logout" size={16} /> تسجيل الخروج
+              </button>
             </>
           ) : (
             <>
-              <Link className="btn ghost small" href="/login">تسجيل الدخول</Link>
-              <Link className="btn amber small" href="/register">حساب جديد</Link>
+              <p className="drawer-welcome-title">أهلًا بك في Arabic Light Academy</p>
+              <Link className="drawer-btn outline" href="/login" onClick={close}>تسجيل الدخول</Link>
+              <Link className="drawer-btn orange" href="/register" onClick={close}>إنشاء حساب جديد</Link>
             </>
           )}
-          <button className="icon-btn burger" onClick={() => setOpen(!open)}
-            aria-label="القائمة" aria-expanded={open}>
-            <Icon name={open ? "x" : "menu"} />
+        </div>
+
+        <p className="drawer-section">تصفح الموقع</p>
+        <nav className="drawer-nav" aria-label="التنقل الرئيسي">
+          {NAV.map(([label, href]) => (
+            <Link key={href + label} href={href} onClick={close}
+              className={pathname === href ? "on" : undefined}>{label}</Link>
+          ))}
+        </nav>
+
+        <div className="drawer-foot">
+          <button className="drawer-lang" onClick={switchLang}
+            aria-label="Switch language / تبديل اللغة">
+            <Icon name="globe" size={16} />{en ? "AR" : "EN"}
           </button>
         </div>
-      </div>
-      {open && (
-        <nav className="mobile-nav" aria-label="قائمة الجوال">
-          {NAV.map(([label, href]) => (
-            <Link key={label} href={href} onClick={() => setOpen(false)}>{label}</Link>
-          ))}
-          {!state.user && <Link href="/login" onClick={() => setOpen(false)}>تسجيل الدخول</Link>}
-        </nav>
-      )}
+      </aside>
     </header>
   );
 }
@@ -175,194 +202,128 @@ const SOCIAL: [string, string, React.ReactNode][] = [
   ["فيسبوك", "https://facebook.com", <path key="f" d="M15.5 3.5H14a4 4 0 0 0-4 4v2.5H7.5v3.5H10v7h3.8v-7h2.9l.5-3.5h-3.4V7.7c0-.6.4-1 1-1h1.7Z" fill="currentColor" stroke="none" />],
   ["إنستغرام", "https://instagram.com", <g key="i"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" /></g>],
   ["يوتيوب", "https://youtube.com", <g key="y"><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="m10.5 9.3 5 2.7-5 2.7Z" fill="currentColor" stroke="none" /></g>],
-  ["إكس", "https://x.com", <path key="x" d="M4 4l16 16M20 4L4 20" />],
-  ["لينكدإن", "https://linkedin.com", <g key="l"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" /><path d="M8 10.5V17M8 7.2v.1M12 17v-3.8a2.4 2.4 0 0 1 4.8 0V17" /></g>],
+  ["تيك توك", "https://tiktok.com", <path key="t" d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3.1c-1.6 0-3-.5-4.1-1.3v6.1a5.9 5.9 0 1 1-5.9-5.9c.3 0 .7 0 1 .1v3.2a2.8 2.8 0 1 0 1.9 2.6V3Z" fill="currentColor" stroke="none" />],
 ];
-const QUICK: [string, string][] = [
-  ["من نحن", "/about"], ["الدورات", "/courses"], ["المكتبة", "/books"],
-  ["المدونة", "/#blog"], ["الأسعار", "/#pricing"], ["الأسئلة الشائعة", "/#faq"],
-  ["البث المباشر", "/live"], ["تواصل معنا", "/contact"],
+const FOOT_COL_1: [string, string][] = [
+  ["الرئيسية", "/"], ["من نحن", "/about"], ["الدورات", "/courses"],
+  ["الأسعار", "/pricing"], ["المدونة", "/blog"], ["الأسئلة الشائعة", "/faq"],
+  ["الجلسات المباشرة", "/live"], ["المكتبة", "/books"],
 ];
-const LEGAL: [string, string][] = [
-  ["سياسة الخصوصية", "/#privacy"], ["الشروط والأحكام", "/#terms"],
-  ["سياسة الاسترداد", "/#refund"], ["البرامج التعليمية", "/#programs"],
+const FOOT_COL_2: [string, string][] = [
+  ["آراء العملاء", "/testimonials"], ["معرض الصور", "/gallery"],
+  ["تواصل معنا", "/contact"], ["سياسة الخصوصية", "/privacy"],
+  ["الشروط والأحكام", "/terms"],
 ];
 
 export function Footer() {
   return (
     <footer>
-      <div className="wrap">
-        <div className="grid g4">
-          <div>
-            <Logo light />
-            <p className="footer-desc">
-              أكاديمية متخصصة في تعليم اللغة العربية والقرآن الكريم والتجويد
-              لغير الناطقين بها ولأبنائها، بحصص مباشرة ومدرسين متخصصين وشهادات معتمدة.
-            </p>
-            <div className="social-row">
-              {SOCIAL.map(([label, href, glyph]) => (
-                <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
-                    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyph}</svg>
-                </a>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h4>روابط سريعة</h4>
-            {QUICK.map(([label, href]) => <p key={label}><Link href={href}>{label}</Link></p>)}
-          </div>
-          <div>
-            <h4>قانوني</h4>
-            {LEGAL.map(([label, href]) => <p key={label}><Link href={href}>{label}</Link></p>)}
-          </div>
-          <div>
-            <h4>تواصل معنا</h4>
-            <ul className="footer-contact">
-              <li><Icon name="mail" /><a href="mailto:arabiclightacademy@gmail.com" dir="ltr">arabiclightacademy@gmail.com</a></li>
-              <li><Icon name="phone" /><span dir="ltr">+20 100 000 0000</span></li>
-              <li><Icon name="clock" /><span>الدعم يوميًا من 9 صباحًا إلى 9 مساءً</span></li>
-              <li><Icon name="pin" /><span>تعليم مباشر عبر الإنترنت لجميع دول العالم</span></li>
-            </ul>
+      <div className="wrap footer-main">
+        <div className="footer-brand">
+          <Logo light size={44} />
+          <div className="social-row">
+            {SOCIAL.map(([label, href, glyph]) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyph}</svg>
+              </a>
+            ))}
           </div>
         </div>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Arabic Light Academy — أكاديمية أرابيك لايت. جميع الحقوق محفوظة.</span>
-          <span className="row" style={{ gap: 18 }}>
-            <Link href="/#privacy">الخصوصية</Link>
-            <Link href="/#terms">الشروط</Link>
-          </span>
-        </div>
+        <nav className="footer-links" aria-label="روابط الموقع">
+          <div className="footer-col">
+            {FOOT_COL_1.map(([label, href]) => <Link key={href + label} href={href}>{label}</Link>)}
+          </div>
+          <div className="footer-col">
+            {FOOT_COL_2.map(([label, href]) => <Link key={href + label} href={href}>{label}</Link>)}
+          </div>
+        </nav>
       </div>
+      <div className="footer-strip">
+        <div className="wrap">© 2026 Arabic Light Academy. جميع الحقوق محفوظة</div>
+      </div>
+    </footer>
+  );
+}
+
+/* ================= floating buttons (public pages) ================= */
+function FloatButtons() {
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 400);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <>
       <a className="wa-float" href="https://wa.me/201000000000" target="_blank" rel="noreferrer"
         aria-label="تواصل عبر واتساب" title="واتساب">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.03a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.07.8.82-2.99-.19-.31a8.08 8.08 0 0 1-1.24-4.31c0-4.47 3.64-8.11 8.12-8.11 4.47 0 8.11 3.64 8.11 8.11 0 4.48-3.64 8.12-8.12 8.12Zm4.45-6.08c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.25-.63.79-.77.95-.14.16-.28.18-.53.06-.24-.12-1.03-.38-1.96-1.21-.72-.65-1.21-1.44-1.35-1.69-.14-.24-.02-.37.11-.5.11-.11.24-.28.37-.42.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.55-1.32-.75-1.81-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.65.31-.22.24-.85.83-.85 2.03 0 1.2.87 2.36 1 2.52.12.16 1.71 2.62 4.15 3.67.58.25 1.03.4 1.38.51.58.19 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.05.14-1.16-.06-.1-.22-.16-.47-.28Z" />
         </svg>
       </a>
-    </footer>
+      <button className={`to-top${showTop ? " show" : ""}`}
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label="العودة إلى الأعلى" title="العودة إلى الأعلى">
+        <Icon name="chevup" size={20} />
+      </button>
+    </>
+  );
+}
+
+/* ================= chrome: hide header/footer on auth pages ================= */
+const BARE_ROUTES = ["/login", "/register", "/forgot", "/demo"];
+export function Chrome({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() || "";
+  const bare = BARE_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
+  if (bare) return <main>{children}</main>;
+  return (
+    <>
+      <Header />
+      <main>{children}</main>
+      <Footer />
+      <FloatButtons />
+    </>
   );
 }
 
 /* ================= course card ================= */
-const MOTIF: [RegExp, string][] = [
-  [/تجويد|تلاوة|حفظ/, "ت"], [/قرآن|سورة|تفسير/, "ق"], [/نحو|إعراب/, "ن"],
-  [/صرف/, "ص"], [/بلاغة/, "ب"], [/أطفال|طفل/, "أ"], [/محادثة|حوار|سفر/, "ح"],
-  [/عربية|لغة/, "ع"],
-];
-const motifOf = (c: any) => {
-  const hay = `${c.cat || ""} ${c.title || ""}`;
-  return (MOTIF.find(([re]) => re.test(hay)) || [null, "ع"])[1] as string;
-};
-
-function Stars({ rating }: { rating: number }) {
-  const full = Math.round(rating || 0);
-  return (
-    <span className="stars" aria-label={`التقييم ${rating} من 5`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <svg key={n} viewBox="0 0 24 24" className={n <= full ? "" : "dim"}
-          fill="currentColor" aria-hidden="true">
-          <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z" />
-        </svg>
-      ))}
-    </span>
-  );
-}
-
 export function CourseCard({ c }: { c: any }) {
-  const { state, toggleWish, enroll } = useStore();
-  const enrolled = state.enrollments.includes(c.id);
-  const wished = state.wishlist.includes(c.id);
-  const lessons = c.lessonsCount ?? c.lessons ??
-    (c.units ? c.units.reduce((a: number, u: any) => a + (u.lessons?.length || 0), 0) : 0);
-  const hours = c.hours ?? Math.max(1, Math.round(lessons * 0.75));
+  const [imgOk, setImgOk] = useState(true);
+  const img = c.img || c.image;
   const currency = c.currency || "USD";
-  const base = c.color || "#5b3a29";
-  const gid = `cg-${c.id}`;
+  const price = Number(c.price || 0).toFixed(2);
+  const duration = c.durationLabel || (c.hours != null ? `${c.hours} ساعة` : null);
+  const desc = c.descEn || c.desc;
   return (
     <article className="card course-card">
-      <div className="course-thumb">
-        <svg className="art" viewBox="0 0 400 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={base} />
-              <stop offset="55%" stopColor="#5b3a29" />
-              <stop offset="100%" stopColor="#3b2416" />
-            </linearGradient>
-          </defs>
-          <rect width="400" height="168" fill={`url(#${gid})`} />
-          <g fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="1.6">
-            <circle cx="348" cy="-18" r="86" /><circle cx="348" cy="-18" r="58" /><circle cx="348" cy="-18" r="32" />
-            <circle cx="30" cy="186" r="74" /><circle cx="30" cy="186" r="46" />
-            <path d="M-10 132 Q100 96 210 126 T420 112" />
-            <path d="M-10 148 Q100 114 210 142 T420 130" opacity=".6" />
-          </g>
-          <g fill="rgba(224,123,57,.9)">
-            <circle cx="66" cy="42" r="3" /><circle cx="96" cy="26" r="2.2" />
-            <circle cx="322" cy="128" r="2.6" /><circle cx="292" cy="146" r="2" />
-          </g>
-          <path d="M200 118c-14-11-32-14.5-52-11v34c20-3.5 38 0 52 11 14-11 32-14.5 52-11v-34c-20-3.5-38 0-52 11Z"
-            fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.4)" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M200 118v34" stroke="rgba(255,255,255,.4)" strokeWidth="1.8" />
-        </svg>
-        <span className="motif" aria-hidden="true">{motifOf(c)}</span>
-        {c.cat && <span className="ribbon">{c.cat}</span>}
-        <button className={`wish-btn${wished ? " on" : ""}`} onClick={() => toggleWish(c.id)}
-          aria-label={wished ? "إزالة من المفضلة" : "إضافة إلى المفضلة"} aria-pressed={wished}>
-          <svg viewBox="0 0 24 24" fill={wished ? "currentColor" : "none"} stroke="currentColor"
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P.heart}</svg>
-        </button>
-      </div>
+      <Link href={`/courses/${c.id}`} className="course-thumb" aria-label={c.titleEn || c.title}>
+        {img && imgOk ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={img} alt={c.titleEn || c.title || ""} loading="lazy"
+            onError={() => setImgOk(false)} />
+        ) : (
+          <span className="course-thumb-fallback"
+            style={{ background: `linear-gradient(135deg, ${c.color || "#5b3a29"}, #3a2013)` }} />
+        )}
+        {c.featured && <span className="featured-badge">مميز</span>}
+      </Link>
 
       <div className="course-body">
-        <div className="course-meta">
-          {c.cat && <span className="badge">{c.cat}</span>}
-          {c.level && <span className="badge amber">{c.level}</span>}
-          {enrolled && <span className="badge green">مسجّل</span>}
-        </div>
         <h3 className="course-title-en">
           <Link href={`/courses/${c.id}`}>{c.titleEn || c.title}</Link>
         </h3>
-        {c.titleEn && <p className="course-title-ar">{c.title}</p>}
-        {c.desc && <p className="course-desc">{c.desc}</p>}
-
-        <div className="course-inst">
-          <span className="avatar"><Icon name="cap" size={16} /></span>
-          <span>Arabic Light Academy</span>
-        </div>
-
-        <div className="course-facts">
-          <span className="fact"><Icon name="play" size={15} />{lessons} درسًا</span>
-          <span className="fact"><Icon name="clock" size={15} />{hours} ساعة</span>
-          {c.students != null && (
-            <span className="fact"><Icon name="users" size={15} />{Number(c.students).toLocaleString("ar-EG")}</span>
-          )}
-        </div>
-
-        <div className="row" style={{ gap: 8 }}>
-          <Stars rating={c.rating} />
-          <span className="rating-num">{Number(c.rating || 0).toFixed(1)}</span>
-          <span className="mut" style={{ fontSize: 13 }}>({Number(c.reviews || 0).toLocaleString("ar-EG")} تقييم)</span>
-        </div>
-
-        {enrolled && (
-          <div>
-            <div className="bar"><i style={{ width: courseProgress(state, c) + "%" }} /></div>
-            <p className="mut" style={{ fontSize: 13, margin: "5px 0 0" }}>تقدمك {courseProgress(state, c)}%</p>
-          </div>
+        {desc && <p className="course-desc">{desc}</p>}
+        {duration && (
+          <p className="course-duration">
+            <Icon name="clock" size={15} />
+            <span>{duration}</span>
+          </p>
         )}
-
         <div className="course-foot">
-          <span>
-            <span className="price">{c.price} <span className="cur">{currency}</span></span>
-            {c.oldPrice ? <> <span className="old">{c.oldPrice} {currency}</span></> : null}
-          </span>
-          <span className="row" style={{ gap: 8 }}>
-            <Link className="btn ghost small" href={`/courses/${c.id}`}>التفاصيل</Link>
-            {enrolled
-              ? <Link className="btn amber small" href={`/learn/${c.id}`}>أكمل التعلم</Link>
-              : <button className="btn amber small" onClick={() => enroll(c.id)}>سجّل الآن</button>}
-          </span>
+          <span className="price">{price} <span className="cur">{currency}</span></span>
+          <Link className="btn ghost small" href={`/courses/${c.id}`}>عرض الدورة</Link>
         </div>
       </div>
     </article>

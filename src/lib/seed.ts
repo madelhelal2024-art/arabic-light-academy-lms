@@ -1,14 +1,15 @@
 // Seed data mirroring the visible catalog of arabiclightacademy.com:
-// Tajweed / Islamic Studies / Arabic categories, six featured courses at
-// 240 USD taught by Arabic Light Academy, Daily Duas book at 10 EGP,
-// per-hour live-class plans ($6 / $8 / $12) and the Small Group
-// subscription (160/month, 1-day trial).
+// four public courses (Tajweed Level 1 and Arabic Levels One to Three,
+// Al-Arabiyyah Bayna Yadayk) at 240 USD taught by Arabic Light Academy;
+// Islamic Studies and Qur'an Memorization are kept as drafts. Daily Duas
+// book at 10 EGP, per-hour live-class plans ($6 / $8 / $12) and the Small
+// Group subscription (160/month, 1-day trial).
 export const categories = ["التجويد", "الدراسات الإسلامية", "العربية", "العربية للأطفال", "النحو والصرف", "البلاغة والأدب"];
 export const instructors = [
- {id:"i1",name:"Arabic Light Academy / أكاديمية النور العربية",title:"أكاديمية متخصصة في العربية والقرآن والتجويد",bio:"فريق من المدرسين والمدرسات المتخصصين والمجازين في تعليم العربية والقرآن الكريم والتجويد والدراسات الإسلامية للكبار والأطفال، داخل الوطن العربي وخارجه.",rating:4.9,students:12000,courses:6,emoji:"📖"},
- {id:"i2",name:"د. سارة الأحمدي",title:"متخصصة التجويد والقراءات",bio:"مجازة بالسند، تدرّس أحكام التجويد بأسلوب تفاعلي مع تصحيح تلاوة مباشر.",rating:5.0,students:2100,courses:2,emoji:"👩‍🏫"},
- {id:"i3",name:"أ. عمر فاروق",title:"مدرّس العربية والنحو",bio:"يبسّط قواعد العربية بالأمثلة القرآنية والخرائط الذهنية.",rating:4.8,students:1800,courses:3,emoji:"👨‍🏫"},
- {id:"i4",name:"أ. خديجة نور",title:"معلمة العربية للأطفال",bio:"برامج قصص وأنشطة تجعل العربية لعبة ممتعة للأطفال.",rating:4.9,students:2600,courses:2,emoji:"👩‍🎨"},
+ {id:"i1",name:"Arabic Light Academy",title:"أكاديمية متخصصة في العربية والقرآن والتجويد",bio:"فريق من المدرسين والمدرسات المتخصصين والمجازين في تعليم العربية والقرآن الكريم والتجويد والدراسات الإسلامية للكبار والأطفال، داخل الوطن العربي وخارجه.",rating:4.9,students:12000,courses:4},
+ {id:"i2",name:"د. سارة الأحمدي",title:"متخصصة التجويد والقراءات",bio:"مجازة بالسند، تدرّس أحكام التجويد بأسلوب تفاعلي مع تصحيح تلاوة مباشر.",rating:5.0,students:2100,courses:2},
+ {id:"i3",name:"أ. عمر فاروق",title:"مدرّس العربية والنحو",bio:"يبسّط قواعد العربية بالأمثلة القرآنية والخرائط الذهنية.",rating:4.8,students:1800,courses:3},
+ {id:"i4",name:"أ. خديجة نور",title:"معلمة العربية للأطفال",bio:"برامج قصص وأنشطة تجعل العربية لعبة ممتعة للأطفال.",rating:4.9,students:2600,courses:2},
 ];
 let _lid = 0;
 const L = (t: string, d: string, type = "video", preview = false) =>
@@ -16,7 +17,7 @@ const L = (t: string, d: string, type = "video", preview = false) =>
 const U = (title: string, lessons: any[]) => ({id: "unit-" + lessons[0].id, title, lessons});
 
 export const seedCourses: any[] = [
- {id:"c1",title:"التجويد — المستوى الأول",titleEn:"Tajweed Level 1 (Foundations of Qur'an Recitation)",cat:categories[0],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:486,students:3400,instructor:"i1",emoji:"🎙️",color:"#3b2416",status:"published",featured:true,lessonsCount:48,hours:24,language:"العربية / English",createdAt:"2026-11-20",
+ {id:"c1",title:"التجويد — المستوى الأول",titleEn:"Tajweed Level 1 — Foundations of Qur'an Recitation",cat:categories[0],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:486,students:3400,instructor:"i1",emoji:"🎙️",color:"#3b2416",status:"published",featured:true,lessonsCount:48,hours:24,language:"العربية / English",createdAt:"2026-11-20",img:"https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=80",descEn:"Learn the foundations of Qur'an recitation from scratch: articulation points, the rules of noon and meem, elongation and stopping. Includes listening drills and live recitation correction so you can read with confidence and precision.",durationLabel:"24 ساعة",
   desc:"أساسيات تلاوة القرآن الكريم من الصفر: مخارج الحروف وصفاتها، وأحكام النون الساكنة والتنوين والميم الساكنة، والمدود والوقف والابتداء، مع تدريب سمعي وتصحيح تلاوة مباشر حتى تقرأ بثقة وإتقان.",
   learn:["مخارج الحروف العربية وصفاتها","أحكام النون الساكنة والتنوين","أحكام الميم الساكنة","المدود الطبيعية والفرعية","الوقف والابتداء وعلامات المصحف","تطبيق عملي على قصار السور"],
   requirements:["القدرة على قراءة الحروف العربية","مصحف ورقي أو إلكتروني للمتابعة","لا يشترط أي خبرة سابقة في التجويد"],
@@ -26,7 +27,7 @@ export const seedCourses: any[] = [
    U("الوحدة الثالثة: أحكام النون والميم الساكنة",[L("الإظهار الحلقي","13:50"),L("الإدغام بغنة وبغير غنة","15:12"),L("الإقلاب","10:36"),L("الإخفاء الحقيقي","14:20"),L("أحكام الميم الساكنة","12:48")]),
    U("الوحدة الرابعة: المدود والوقف والابتداء",[L("المد الطبيعي وملحقاته","13:05"),L("المد المتصل والمنفصل","14:44"),L("مد البدل واللين والعارض للسكون","15:30"),L("الوقف والابتداء وعلامات المصحف","16:18"),L("تطبيق شامل وتصحيح تلاوة","20:00","live")]),
   ]},
- {id:"c2",title:"العربية — المستوى الأول",titleEn:"Arabic Level One",cat:categories[2],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:612,students:4200,instructor:"i1",emoji:"📖",color:"#8a5a36",status:"published",featured:true,lessonsCount:60,hours:30,language:"العربية / English",createdAt:"2026-11-18",
+ {id:"c2",title:"العربية — المستوى الأول",titleEn:"Arabic Level One — Al-Arabiyyah Bayna Yadayk",cat:categories[2],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:612,students:4200,instructor:"i1",emoji:"📖",color:"#8a5a36",status:"published",featured:true,lessonsCount:60,hours:30,language:"العربية / English",createdAt:"2026-11-18",img:"https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80",descEn:"Start Arabic from the letters and sounds and progress to reading and understanding your first words and sentences. Built around Al-Arabiyyah Bayna Yadayk with Qur'anic and everyday vocabulary and simple dialogues.",durationLabel:"30 ساعة",
   desc:"ابدأ العربية من الحروف والأصوات إلى قراءة الكلمات والجمل الأولى وفهمها، بمفردات قرآنية ويومية وحوارات بسيطة تبني أساسًا متينًا للقراءة والمحادثة.",
   learn:["الحروف العربية بأصواتها وأشكالها","قراءة الكلمات والجمل المشكولة","أهم 300 كلمة قرآنية ويومية","التحية والتعارف والأسرة","الأرقام والألوان والأيام","فهم سورة الفاتحة وقصار السور"],
   requirements:["لا يشترط أي معرفة سابقة بالعربية","دفتر لتدريبات الكتابة","15 دقيقة ممارسة يوميًا"],
@@ -36,7 +37,7 @@ export const seedCourses: any[] = [
    U("الوحدة الثالثة: جمل وحوارات بسيطة",[L("التحية والتعارف","13:33"),L("هذا / هذه / ذلك","12:18"),L("أنا وأنت وهو: الضمائر","14:55"),L("أسئلة وأجوبة يومية","13:21")]),
    U("الوحدة الرابعة: أقرأ وأفهم",[L("سورة الفاتحة: قراءة وفهم","16:40"),L("قصار السور بالمفردات","15:26"),L("مراجعة شاملة واختبار المستوى","12:00","quiz")]),
   ]},
- {id:"c3",title:"العربية — المستوى الثاني",titleEn:"Arabic Level Two",cat:categories[2],level:"متوسط",price:240,oldPrice:0,currency:"USD",rating:4.8,reviews:398,students:2600,instructor:"i1",emoji:"🌿",color:"#a9713f",status:"published",featured:true,lessonsCount:56,hours:28,language:"العربية / English",createdAt:"2026-11-10",
+ {id:"c3",title:"العربية — المستوى الثاني",titleEn:"Arabic Level Two — Al-Arabiyyah Bayna Yadayk",cat:categories[2],level:"متوسط",price:240,oldPrice:0,currency:"USD",rating:4.8,reviews:398,students:2600,instructor:"i1",emoji:"🌿",color:"#a9713f",status:"published",featured:true,lessonsCount:56,hours:28,language:"العربية / English",createdAt:"2026-11-10",img:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",descEn:"Move from simple sentences to everyday conversation and reading short texts with Al-Arabiyyah Bayna Yadayk. Covers nominal and verbal sentences, past and present tense, prepositions and possessive constructions.",durationLabel:"28 ساعة",
   desc:"انتقل من الجمل البسيطة إلى المحادثة اليومية وقراءة النصوص القصيرة، مع أساسيات النحو: الجملة الاسمية والفعلية، والماضي والمضارع، وحروف الجر والإضافة.",
   learn:["المحادثة اليومية في مواقف واقعية","الجملة الاسمية والفعلية","الفعل الماضي والمضارع والأمر","حروف الجر والإضافة","قراءة نصوص قصيرة دون تشكيل كامل","مفردات السوق والسفر والعمل"],
   requirements:["إتمام المستوى الأول أو ما يعادله","قراءة الكلمات المشكولة بطلاقة نسبية"],
@@ -46,7 +47,7 @@ export const seedCourses: any[] = [
    U("الوحدة الثالثة: الأفعال والأزمنة",[L("الفعل الماضي وتصريفه","16:22"),L("الفعل المضارع وتصريفه","16:45"),L("فعل الأمر والنهي","12:30"),L("أفعال قرآنية شائعة","15:08")]),
    U("الوحدة الرابعة: قراءة ونصوص",[L("قصة قصيرة: قراءة وفهم","17:15"),L("آيات مختارة بالمفردات والإعراب المبسط","18:02"),L("اختبار المستوى الثاني","12:00","quiz")]),
   ]},
- {id:"c4",title:"العربية — المستوى الثالث",titleEn:"Arabic Level Three",cat:categories[2],level:"متقدم",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:264,students:1750,instructor:"i1",emoji:"🕌",color:"#5b3a29",status:"published",featured:true,lessonsCount:52,hours:26,language:"العربية / English",createdAt:"2026-10-28",
+ {id:"c4",title:"العربية — المستوى الثالث",titleEn:"Arabic Level Three — Al-Arabiyyah Bayna Yadayk",cat:categories[2],level:"متقدم",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:264,students:1750,instructor:"i1",emoji:"🕌",color:"#5b3a29",status:"published",featured:true,lessonsCount:52,hours:26,language:"العربية / English",createdAt:"2026-10-28",img:"https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=900&q=80",descEn:"An advanced level on the road to fluency with Al-Arabiyyah Bayna Yadayk: Qur'anic and literary texts and deeper grammar. Includes writing practice and free conversation so you can speak with confidence.",durationLabel:"26 ساعة",
   desc:"مستوى متقدم نحو الطلاقة: نصوص قرآنية وأدبية، وقواعد أعمق كالنواسخ والمبني للمجهول وأسلوب الشرط، وكتابة فقرات ومحادثة حرة بثقة.",
   learn:["قراءة النصوص القرآنية والأدبية وفهمها","كان وأخواتها وإنّ وأخواتها","المبني للمجهول ونائب الفاعل","أسلوب الشرط والاستثناء","الكتابة: فقرات ورسائل قصيرة","محادثة حرة في موضوعات متنوعة"],
   requirements:["إتمام المستوى الثاني أو ما يعادله","إلمام بأساسيات النحو والصرف"],
@@ -56,7 +57,7 @@ export const seedCourses: any[] = [
    U("الوحدة الثالثة: نصوص قرآنية وأدبية",[L("سورة الكهف: مفردات وهدايات","19:24"),L("من الحديث النبوي: قراءة وفهم","17:50"),L("نص أدبي قصير وتحليله","16:16")]),
    U("الوحدة الرابعة: كتابة ومحادثة",[L("كتابة فقرة متماسكة","14:42"),L("محادثة حرة: موضوعات معاصرة","18:00","live"),L("اختبار المستوى الثالث","14:00","quiz")]),
   ]},
- {id:"c5",title:"الدراسات الإسلامية — المستوى الأول",titleEn:"Islamic Studies Level One",cat:categories[1],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:341,students:2300,instructor:"i1",emoji:"🌙",color:"#7c4a2d",status:"published",featured:true,lessonsCount:44,hours:22,language:"العربية / English",createdAt:"2026-10-15",
+ {id:"c5",title:"الدراسات الإسلامية — المستوى الأول",titleEn:"Islamic Studies Level One",cat:categories[1],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:4.9,reviews:341,students:2300,instructor:"i1",emoji:"🌙",color:"#7c4a2d",status:"draft",featured:false,lessonsCount:44,hours:22,language:"العربية / English",createdAt:"2026-10-15",img:"https://images.unsplash.com/photo-1466442929976-97f336a657be?auto=format&fit=crop&w=900&q=80",descEn:"A gradual introduction to Islam: the pillars of Islam and faith, purification and prayer, daily remembrances and the Prophet's biography. Clear and suitable for new Muslims and anyone seeking a sound foundation.",durationLabel:"22 ساعة",
   desc:"مدخل متدرج إلى الإسلام: أركان الإسلام والإيمان، والطهارة والصلاة، وأذكار اليوم والليلة، وسيرة النبي ﷺ، بأسلوب واضح مناسب للمسلمين الجدد ولمن يريد تأسيسًا صحيحًا.",
   learn:["أركان الإسلام والإيمان","الطهارة والوضوء خطوة بخطوة","أحكام الصلاة وشروطها وأركانها","أذكار اليوم والليلة","محطات من سيرة النبي ﷺ","الأخلاق والآداب الإسلامية"],
   requirements:["لا يشترط أي خلفية سابقة","مناسب للمسلمين الجدد والكبار والأطفال الكبار"],
@@ -66,7 +67,7 @@ export const seedCourses: any[] = [
    U("الوحدة الثالثة: الأذكار والأخلاق",[L("أذكار الصباح والمساء","13:14"),L("أدعية يومية مأثورة","12:48"),L("أخلاق المسلم وآدابه","15:36")]),
    U("الوحدة الرابعة: من سيرة النبي ﷺ",[L("مولده ونشأته ﷺ","15:58"),L("البعثة والهجرة","17:12"),L("دروس وعبر من السيرة","14:26")]),
   ]},
- {id:"c6",title:"حفظ القرآن الكريم",titleEn:"Qur'an Memorization",cat:categories[0],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:5.0,reviews:529,students:3100,instructor:"i1",emoji:"🕋",color:"#3b2416",status:"published",featured:true,lessonsCount:72,hours:36,language:"العربية / English",createdAt:"2026-09-30",
+ {id:"c6",title:"حفظ القرآن الكريم",titleEn:"Qur'an Memorization",cat:categories[0],level:"مبتدئ",price:240,oldPrice:0,currency:"USD",rating:5.0,reviews:529,students:3100,instructor:"i1",emoji:"🕋",color:"#3b2416",status:"draft",featured:false,lessonsCount:72,hours:36,language:"العربية / English",createdAt:"2026-09-30",img:"https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=900&q=80",descEn:"A structured memorization program using recitation, testing and smart revision, starting with Juz Amma and linking verses to their meanings. Includes one-to-one follow-up and a memorization plan that fits your schedule.",durationLabel:"36 ساعة",
   desc:"برنامج حفظ متدرج بالتلقين والتسميع والمراجعة الذكية، يبدأ بجزء عمّ ويربط الآيات بمعانيها، مع متابعة فردية وخطة حفظ تناسب وقتك حتى الإتقان.",
   learn:["حفظ متقن بالتلقين والتكرار","خطة مراجعة ذكية تمنع النسيان","ربط الآيات بمعانيها وهداياتها","تسميع مباشر وتصحيح تلاوة","أحكام تجويد تطبيقية أثناء الحفظ","شهادة إتمام عند إكمال كل جزء"],
   requirements:["القدرة على قراءة القرآن نظرًا","التزام يومي بالحفظ والمراجعة ولو قليلًا"],
@@ -77,7 +78,7 @@ export const seedCourses: any[] = [
    U("الوحدة الرابعة: إتمام جزء عمّ",[L("سور الطارق والبروج والانشقاق","18:36"),L("سور المطففين والانفطار والتكوير","19:10"),L("سور عبس والنازعات والنبأ","19:44"),L("ختمة الجزء واختبار الحفظ","20:00","quiz")]),
   ]},
  // Secondary / draft courses kept for the dashboard; the public catalog
- // shows the six published courses above.
+ // shows only the four published courses above (c1-c4).
  {id:"c7",title:"النحو الميسّر بالأمثلة القرآنية",titleEn:"Easy Grammar with Qur'anic Examples",cat:categories[4],level:"متوسط",price:240,oldPrice:0,currency:"USD",rating:4.8,reviews:96,students:540,instructor:"i3",emoji:"🌳",color:"#8a5a36",status:"draft",featured:false,lessonsCount:40,hours:20,language:"العربية",createdAt:"2026-08-14",
   desc:"قواعد النحو كاملة بأمثلة حية من القرآن الكريم: المبتدأ والخبر والفاعل والمفعول به والمفاعيل الخمسة.",
   learn:["الجملة الاسمية والفعلية","الفاعل ونائب الفاعل","المفاعيل الخمسة","إعراب آيات مختارة"],
@@ -98,20 +99,20 @@ export const seedCourses: any[] = [
          U("الوحدة الثانية: التشبيه والاستعارة",[L("أركان التشبيه","13:40"),L("الاستعارة في القرآن","15:05"),L("اختبار قصير","08:00","quiz")])]},
 ];
 export const seedBooks = [
- {id:"b1",title:"الأدعية اليومية",titleEn:"Daily Duas",author:"أكاديمية النور العربية",price:10,currency:"EGP",emoji:"🤲",cat:"أدعية وأذكار",pages:64,desc:"أدعية مأثورة من القرآن والسنة لليوم والليلة، مرتبة بالمواقف مع المعاني وفضائلها."},
+ {id:"b1",title:"الأدعية اليومية",titleEn:"Daily Duas",author:"Arabic Light Academy",price:10,currency:"EGP",emoji:"🤲",cat:"أدعية وأذكار",pages:64,desc:"أدعية مأثورة من القرآن والسنة لليوم والليلة، مرتبة بالمواقف مع المعاني وفضائلها."},
  {id:"b2",title:"العربية بين يديك — الكتاب الأول",titleEn:"Al-Arabiya Bayna Yadayk Book 1",author:"د. عبد الرحمن الفوزان وآخرون",price:250,currency:"EGP",emoji:"📗",cat:"مناهج",pages:320,desc:"منهج متكامل لتعليم العربية لغير الناطقين بها: حوارات ومفردات وتدريبات."},
  {id:"b3",title:"التجويد المصور",titleEn:"Illustrated Tajweed",author:"د. أيمن رشدي سويد",price:220,currency:"EGP",emoji:"📙",cat:"تجويد",pages:280,desc:"أحكام التجويد بالصور والخرائط الذهنية، مرجع عملي لكل طالب تلاوة."},
- {id:"b4",title:"كلمات القرآن — معجم مصور",titleEn:"Qur'an Words: Illustrated Dictionary",author:"أكاديمية النور العربية",price:180,currency:"EGP",emoji:"📘",cat:"معاجم",pages:196,desc:"أهم كلمات القرآن الكريم مصورة ومرتبة بالموضوعات مع أمثلة من الآيات."},
+ {id:"b4",title:"كلمات القرآن — معجم مصور",titleEn:"Qur'an Words: Illustrated Dictionary",author:"Arabic Light Academy",price:180,currency:"EGP",emoji:"📘",cat:"معاجم",pages:196,desc:"أهم كلمات القرآن الكريم مصورة ومرتبة بالموضوعات مع أمثلة من الآيات."},
  {id:"b5",title:"قصص الحروف للأطفال",titleEn:"Letter Stories for Kids",author:"أ. خديجة نور",price:95,currency:"EGP",emoji:"📕",cat:"أطفال",pages:84,desc:"قصة مشكولة وصورة ملونة لكل حرف، مع أنشطة تلوين وتتبع."},
  {id:"b6",title:"إعراب جزء عمّ",titleEn:"I'rab of Juz Amma",author:"أ. عمر فاروق",price:160,currency:"EGP",emoji:"📓",cat:"نحو",pages:240,desc:"إعراب مفصل لآيات جزء عمّ مع شرح المفردات والفوائد النحوية."},
 ];
 export const seedLive = [
- {id:"l1",title:"حلقة تصحيح تلاوة — سورة الكهف",instructor:"Arabic Light Academy / أكاديمية النور العربية",when:"السبت 7:00 مساءً بتوقيت القاهرة",seats:40,joined:32,emoji:"🎧",price:0,currency:"USD",level:"كل المستويات"},
- {id:"l2",title:"محادثة عربية حرة للمبتدئين",instructor:"Arabic Light Academy / أكاديمية النور العربية",when:"الأحد 6:00 مساءً بتوقيت القاهرة",seats:25,joined:18,emoji:"💬",price:0,currency:"USD",level:"مبتدئ"},
+ {id:"l1",title:"حلقة تصحيح تلاوة — سورة الكهف",instructor:"Arabic Light Academy",when:"السبت 7:00 مساءً بتوقيت القاهرة",seats:40,joined:32,emoji:"🎧",price:0,currency:"USD",level:"كل المستويات"},
+ {id:"l2",title:"محادثة عربية حرة للمبتدئين",instructor:"Arabic Light Academy",when:"الأحد 6:00 مساءً بتوقيت القاهرة",seats:25,joined:18,emoji:"💬",price:0,currency:"USD",level:"مبتدئ"},
  {id:"l3",title:"درس تجريبي: أساسيات التجويد",instructor:"د. سارة الأحمدي",when:"الثلاثاء 8:00 مساءً بتوقيت القاهرة",seats:60,joined:41,emoji:"🎙️",price:0,currency:"USD",level:"مبتدئ"},
  {id:"l4",title:"قصة وحرف للأطفال",instructor:"أ. خديجة نور",when:"الخميس 5:00 مساءً بتوقيت القاهرة",seats:30,joined:27,emoji:"⭐",price:5,currency:"USD",level:"أطفال"},
- {id:"l5",title:"حفظ ومراجعة: جزء عمّ",instructor:"Arabic Light Academy / أكاديمية النور العربية",when:"الجمعة 4:00 عصرًا بتوقيت القاهرة",seats:35,joined:22,emoji:"🕋",price:5,currency:"USD",level:"كل المستويات"},
- {id:"l6",title:"أسئلة وأجوبة في الدراسات الإسلامية",instructor:"Arabic Light Academy / أكاديمية النور العربية",when:"الأربعاء 7:30 مساءً بتوقيت القاهرة",seats:50,joined:29,emoji:"🌙",price:0,currency:"USD",level:"كل المستويات"},
+ {id:"l5",title:"حفظ ومراجعة: جزء عمّ",instructor:"Arabic Light Academy",when:"الجمعة 4:00 عصرًا بتوقيت القاهرة",seats:35,joined:22,emoji:"🕋",price:5,currency:"USD",level:"كل المستويات"},
+ {id:"l6",title:"أسئلة وأجوبة في الدراسات الإسلامية",instructor:"Arabic Light Academy",when:"الأربعاء 7:30 مساءً بتوقيت القاهرة",seats:50,joined:29,emoji:"🌙",price:0,currency:"USD",level:"كل المستويات"},
 ];
 // Subscription plans. Small Group is 160/month with a 1-day free trial;
 // monthly and yearly billing are both available (yearly = two months free).
@@ -143,13 +144,30 @@ export const testimonials = [
 ];
 export const faqs = [
  {q:"هل يوجد درس تجريبي مجاني؟",a:"نعم، احجز درسًا تجريبيًا مجانيًا قبل الاشتراك: نقيّم مستواك، وتتعرف على المدرّس وأسلوب الحصص، ثم نقترح عليك الخطة المناسبة دون أي التزام. كما تشمل خطط الاشتراك يومًا تجريبيًا مجانيًا."},
- {q:"كم تكلفة الحصص والدورات؟",a:"الحصص المباشرة بالساعة: الاقتصادية 6 دولارات (حتى 6 طلاب)، المجموعة الصغيرة 8 دولارات (حتى 4 طلاب)، والفردية 12 دولارًا. اشتراك المجموعة الصغيرة 160 دولارًا شهريًا، والدورات المسجلة الكاملة 240 دولارًا للدورة مع وصول مدى الحياة."},
+ {q:"كيف أحجز الدرس التجريبي؟",a:"أنشئ حسابًا مجانيًا أو راسلنا عبر صفحة التواصل أو واتساب، وسنتفق معك على موعد يناسب منطقتك الزمنية، ثم نرسل لك رابط الحصة المباشرة."},
+ {q:"كم تكلفة الحصص المباشرة؟",a:"الحصص المباشرة بالساعة: الاقتصادية 6 دولارات (مجموعة حتى 6 طلاب)، المجموعة الصغيرة 8 دولارات (حتى 4 طلاب)، والفردية 12 دولارًا (طالب واحد)."},
+ {q:"كم تكلفة الاشتراك الشهري؟",a:"اشتراك المجموعة الصغيرة 160 دولارًا شهريًا ويشمل 20 حصة مباشرة ويومًا تجريبيًا مجانيًا، وتتوفر أيضًا خطط اقتصادية وفردية شهرية وسنوية."},
+ {q:"كم تكلفة الدورات المسجلة؟",a:"الدورة المسجلة الكاملة 240 دولارًا مع وصول مدى الحياة إلى الدروس والتحديثات، وشهادة إتمام عند إنهاء الدورة واجتياز الاختبار النهائي."},
+ {q:"هل توجد خصومات أو عروض؟",a:"نعم، نقدّم عروضًا موسمية وكوبونات خصم من وقت لآخر، وخصمًا عند الاشتراك السنوي يعادل شهرين مجانًا تقريبًا. تابع صفحة الأسعار أو اسألنا عبر واتساب."},
  {q:"ما طرق الدفع المتاحة؟",a:"نقبل الدفع بالبطاقات البنكية (Visa / Mastercard)، وPayPal، والتحويل البنكي، وداخل مصر: فودافون كاش، وفوري، وأورانج كاش. تُفعَّل الحصص والدورات فور تأكيد الدفع."},
+ {q:"هل الدفع آمن؟",a:"نعم، تتم المدفوعات بالبطاقة وPayPal عبر بوابات دفع آمنة ومشفرة، ولا نحتفظ ببيانات بطاقتك البنكية على خوادمنا."},
+ {q:"كيف أدفع بفودافون كاش أو فوري أو أورانج كاش؟",a:"اختر وسيلة الدفع عند إتمام الطلب أو راسلنا عبر واتساب، وسنرسل لك رقم المحفظة أو كود فوري والمبلغ بالجنيه المصري، ثم تُفعَّل حصصك فور تأكيد التحويل."},
+ {q:"هل يمكنني الدفع بعملة بلدي؟",a:"تُعرض الأسعار بالدولار الأمريكي، وتُحوَّل تلقائيًا إلى عملة بطاقتك عند الدفع بسعر الصرف المعمول به لدى البنك، وداخل مصر يمكن الدفع بالجنيه عبر المحافظ الإلكترونية وفوري."},
  {q:"كيف تُجدول الحصص المباشرة؟",a:"تختار المواعيد التي تناسب منطقتك الزمنية من جدول مرن يعمل طوال أيام الأسبوع، ويمكنك إعادة جدولة الحصة قبل موعدها بوقت كافٍ من حسابك أو عبر التواصل معنا على واتساب."},
- {q:"هل الدورات مناسبة للمبتدئين والأطفال؟",a:"نعم، لدينا مسارات للكبار والأطفال تبدأ من الحروف والأصوات، وكل دورة موضح مستواها ومتطلباتها قبل الشراء، مع تقييم مجاني للمستوى في الدرس التجريبي."},
+ {q:"ما مدة الحصة الواحدة؟",a:"مدة الحصة المباشرة ساعة كاملة عادة، ويمكن الاتفاق على حصص أقصر للأطفال الصغار بما يناسب تركيزهم، ضمن خطتك الدراسية."},
+ {q:"هل يمكنني اختيار المدرّس أو المدرّسة؟",a:"نعم، يمكنك طلب مدرّس أو مدرّسة بعينها، ونراعي تفضيلك في الجنسية أو الأسلوب أو التخصص كلما أمكن، خاصة في الحصص الفردية."},
+ {q:"هل الدورات مناسبة للمبتدئين تمامًا؟",a:"نعم، تبدأ مستويات العربية والتجويد من الحروف والأصوات دون أي معرفة سابقة، وكل دورة موضح مستواها ومتطلباتها قبل الشراء، مع تقييم مجاني للمستوى في الدرس التجريبي."},
+ {q:"ما المستويات المتاحة في العربية؟",a:"ثلاثة مستويات متدرجة من منهج «العربية بين يديك»: المستوى الأول من الحروف إلى الجمل الأولى، والثاني للمحادثة اليومية وأساسيات النحو، والثالث نحو الطلاقة وقراءة النصوص القرآنية والأدبية."},
+ {q:"هل توجد حصص للأطفال؟",a:"نعم، لدينا برامج عربية وقرآن للأطفال بالقصص والأنشطة التفاعلية، وحصص فردية أو مجموعات صغيرة، مع تقارير تقدم دورية لأولياء الأمور."},
+ {q:"من أي عمر يمكن للطفل أن يبدأ؟",a:"يبدأ الأطفال عادة من عمر خمس سنوات في الحصص المباشرة القصيرة، ويُحدَّد البرنامج المناسب بعد الدرس التجريبي وتقييم الطفل."},
  {q:"هل أحصل على شهادة بعد إتمام الدورة؟",a:"نعم، تحصل على شهادة إتمام إلكترونية برقم تحقق بعد إنهاء دروس الدورة واجتياز الاختبار النهائي، ويمكنك مشاركتها أو طباعتها."},
+ {q:"هل توجد إجازة بالسند في التجويد والحفظ؟",a:"يدرّس التجويد والحفظ مدرسون ومدرسات مجازون، ويمكن للطالب المتقن أن يقرأ ختمة كاملة على شيخه تمهيدًا للإجازة بالسند وفق شروطها المعروفة."},
  {q:"ما سياسة الإلغاء وإعادة الجدولة؟",a:"يمكنك إعادة جدولة أي حصة مباشرة قبل موعدها بـ12 ساعة على الأقل دون خصم، وإلغاء الاشتراك الشهري في أي وقت مع استمرار الوصول حتى نهاية الفترة المدفوعة."},
- {q:"هل يمكنني التعلم من الهاتف؟",a:"نعم، المنصة تعمل على الهاتف والتابلت والكمبيوتر، وتقدمك ودروسك وشهاداتك محفوظة في حسابك وتُزامن تلقائيًا."},
+ {q:"ما سياسة الاسترداد؟",a:"إذا لم تكن راضيًا بعد الدرس التجريبي والحصص الأولى، راسلنا خلال أول سبعة أيام من الاشتراك وسنراجع حالتك ونرد قيمة الحصص غير المستخدمة وفق سياسة الاسترداد."},
+ {q:"ماذا أحتاج للتعلم عبر الإنترنت؟",a:"تحتاج فقط إلى اتصال إنترنت مستقر، وهاتف أو تابلت أو كمبيوتر بكاميرا وميكروفون، وسماعات إن أمكن، ومصحف أو كتاب المنهج للمتابعة أثناء الحصة."},
+ {q:"هل يمكنني التعلم من الهاتف؟",a:"نعم، المنصة تعمل على الهاتف والتابلت والكمبيوتر، وتقدمك ودروسك وشهاداتك محفوظة في حسابك وتُزامن تلقائيًا بين أجهزتك."},
+ {q:"هل الحصص مسجلة؟",a:"يمكن تسجيل الحصص الفردية بطلبك لمراجعتها لاحقًا، أما الدورات المسجلة فمتاحة لك مدى الحياة وتشاهدها في أي وقت وبالسرعة التي تناسبك."},
+ {q:"كيف أتواصل مع الأكاديمية؟",a:"راسلنا على البريد arabiclightacademy@gmail.com أو عبر واتساب أو نموذج صفحة التواصل، والدعم متاح يوميًا من 9 صباحًا إلى 9 مساءً بتوقيت القاهرة."},
 ];
 export const demoUsers = {
  admin:{id:"u-admin",name:"مدير المنصة",email:"admin@demo.local",role:"admin",emoji:"🛡️"},
@@ -163,4 +181,20 @@ export const seedUsers = [
  {id:"u6",name:"مريم خالد",email:"mariam@demo.local",role:"student",emoji:"🎓",status:"نشط"},
  {id:"u7",name:"يوسف أحمد",email:"youssef@demo.local",role:"student",emoji:"🎓",status:"نشط"},
  {id:"u8",name:"حسن علي",email:"hassan@demo.local",role:"student",emoji:"🎓",status:"موقوف"},
+];
+
+// Blog articles shown on /blog (Arabic-learning topics).
+export const blogPosts = [
+ {id:"b1",title:"كيف تبدأ تعلّم التجويد من الصفر؟",excerpt:"خطوات عملية مرتبة لبداية صحيحة في علم التجويد: من مخارج الحروف إلى أحكام النون الساكنة، مع خطة تدريب يومية قصيرة.",cat:"التجويد",date:"2026-11-18",img:"https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=80"},
+ {id:"b2",title:"مخارج الحروف العربية: دليل مبسط للمبتدئين",excerpt:"تعرّف على مخارج الحروف الحلقية واللسانية والشفتين بأمثلة قرآنية وتمارين سمعية تساعدك على النطق الصحيح من أول مرة.",cat:"التجويد",date:"2026-10-26",img:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80"},
+ {id:"b3",title:"أحكام النون الساكنة والتنوين في درس واحد",excerpt:"الإظهار والإدغام والإقلاب والإخفاء: شرح مبسط بالأمثلة والخرائط الذهنية مع تدريبات تطبيقية على قصار السور.",cat:"التجويد",date:"2026-09-14",img:"https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=80"},
+ {id:"b4",title:"العربية بين يديك: لماذا ينجح هذا المنهج؟",excerpt:"نظرة على منهج «العربية بين يديك» وكيف يبني مهارات الاستماع والمحادثة والقراءة والكتابة بتدرج مدروس من المستوى الأول.",cat:"العربية",date:"2026-08-30",img:"https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80"},
+ {id:"b5",title:"أهم 100 كلمة قرآنية يجب أن تعرفها",excerpt:"قائمة بأكثر كلمات القرآن تكرارًا ومعانيها، وكيف يساعدك حفظها على فهم نسبة كبيرة من الآيات التي تتلوها في صلاتك.",cat:"القرآن",date:"2026-07-19",img:"https://images.unsplash.com/photo-1512632578888-169bbbc64f33?auto=format&fit=crop&w=900&q=80"},
+ {id:"b6",title:"كيف تحفظ جزء عمّ دون أن تنساه؟",excerpt:"منهجية الحفظ بالتلقين والمراجعة الذكية: كم تحفظ يوميًا، وكيف تربط الآيات بمعانيها، وجدول مراجعة يمنع النسيان.",cat:"القرآن",date:"2026-06-08",img:"https://images.unsplash.com/photo-1466442929976-97f336a657be?auto=format&fit=crop&w=900&q=80"},
+ {id:"b7",title:"تعليم العربية للأطفال بالقصص واللعب",excerpt:"أفكار عملية لتعليم طفلك الحروف والكلمات الأولى بالقصص المشكولة والأغاني والألعاب، دون ملل أو ضغط.",cat:"الأطفال",date:"2026-05-17",img:"https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80"},
+ {id:"b8",title:"أخطاء شائعة عند تعليم الأطفال القرآن",excerpt:"خمسة أخطاء يقع فيها كثير من الآباء عند تحفيظ أبنائهم، وكيف تتجنبها لتبني علاقة محبة بين الطفل وكتاب الله.",cat:"الأطفال",date:"2025-12-21",img:"https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=900&q=80"},
+ {id:"b9",title:"خمس عادات يومية لتعلم العربية بسرعة",excerpt:"عادات صغيرة لا تتجاوز ربع ساعة يوميًا تصنع فرقًا كبيرًا: الاستماع، والتكرار بصوت عالٍ، والكتابة، والمحادثة، والمراجعة.",cat:"نصائح",date:"2025-11-09",img:"https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80"},
+ {id:"b10",title:"كيف تختار بين الحصص الفردية والمجموعات الصغيرة؟",excerpt:"مقارنة عملية بين التعلم الفردي والمجموعات الصغيرة من حيث التكلفة والاهتمام الشخصي وسرعة التقدم، لتختار ما يناسب هدفك.",cat:"نصائح",date:"2025-09-28",img:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80"},
+ {id:"b11",title:"الفرق بين العربية الفصحى والعامية",excerpt:"متى تتعلم الفصحى ومتى تحتاج العامية؟ شرح مبسط للفروق بينهما ولماذا تبدأ بالفصحى إذا كان هدفك فهم القرآن.",cat:"العربية",date:"2025-08-16",img:"https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=900&q=80"},
+ {id:"b12",title:"فهم سورة الفاتحة كلمة كلمة",excerpt:"شرح مفردات سورة الفاتحة ومعانيها العظيمة، ولماذا سميت أم الكتاب والسبع المثاني، مع فوائد لغوية وإيمانية.",cat:"القرآن",date:"2025-06-22",img:"https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=80"},
 ];
