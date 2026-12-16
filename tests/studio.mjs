@@ -8,7 +8,14 @@ const id = async (sql) => (await one(sql + " returning id")).id;
 await db.exec(
   "create role authenticated; create role anon; create schema auth; create table auth.users(id uuid primary key default gen_random_uuid(),email text,raw_user_meta_data jsonb); create function auth.uid() returns uuid language sql as $$ select current_setting('test.uid',true)::uuid $$;grant usage on schema auth to authenticated,anon;",
 );
-for (const path of ["schema", "migrations/202612160001_studio"])
+for (const path of [
+  "schema",
+  "migrations/202612160001_studio",
+  "migrations/202612160002_curriculum",
+  "migrations/202612160003_groups",
+  "migrations/202612160004_gradebook",
+  "migrations/202612160005_certificate",
+])
   await db.exec(
     readFileSync("supabase/" + path + ".sql", "utf8").replace(
       "create extension if not exists pgcrypto;",
@@ -96,10 +103,111 @@ await login(0);
 const issue = (i) =>
   one(`select issue_certificate('${c}','${users[i]}') as code`);
 await assert.rejects(issue(4));
+await run("update courses set passing_percent=99");await assert.rejects(issue(3));await run("update courses set passing_percent=60");
 const serial = (await issue(3)).code;
 assert.equal((await issue(3)).code, serial);
 await login(3);
 assert.equal((await one("select code from certificates")).code, serial);
 await assert.rejects(issue(3));
+await login(0);
+const next = await id(
+  `insert into lessons(unit_id,title,sort,require_previous,blocks) values('${u}','Next',1,true,'[{"kind":"text","text":"أ"}]')`,
+);
+const group1 = (await one("select id from course_groups where title='G1'")).id;
+const group2 = (await one("select id from course_groups where title='G2'")).id;
+const restricted = await id(
+  `insert into quizzes(course_id,group_id,title,opens_at) values('${c}','${group1}','Scheduled',now()+interval '1 day')`,
+);
+await run(`insert into exam_items values ('${restricted}','${question}')`);
+await login(4);
+assert.equal((await run("select * from lessons")).length, 1);
+await assert.rejects(run(`select complete_lesson('${next}')`));
+await assert.rejects(run(`select take_exam('${restricted}')`));
+await assert.rejects(run(`select copy_curriculum('${c}','course')`));
+await run(`select complete_lesson('${l}')`);
+await run(`select complete_lesson('${next}')`);
+assert.equal((await run("select * from lessons")).length, 2);
+await login(1);
+await run(
+  `insert into assignments(course_id,group_id,title) values('${c}','${group1}','Private')`,
+);
+await assert.rejects(
+  run(
+    `insert into assignments(course_id,group_id,title) values('${c}','${group2}','Invalid')`,
+  ),
+);
+await login(2);
+assert.equal(
+  (await run("select * from assignments where title='Private'")).length,
+  0,
+);
+await login(3);
+await assert.rejects(run(`select take_exam('${restricted}')`));
+await login(0);
+await run(
+  `update quizzes set opens_at=now()-interval '1 minute' where id='${restricted}'`,
+);
+await run(
+  `insert into exam_extensions values('${restricted}','${users[3]}',5)`,
+);
+await login(3);
+const timed = await one(`select take_exam('${restricted}') as t`);
+assert.ok(Date.parse(timed.t.deadline) > Date.now() + 34 * 60000);
+await assert.rejects(run(`select take_exam('${restricted}','{"unknown":0}')`));
+await db.exec(
+  "reset role; update quiz_attempts set deadline=now()-interval '1 second' where finished_at is null",
+);
+await login(3);
+assert.equal(
+  (await one(`select take_exam('${restricted}','{"${question}":1}',true) as t`))
+    .t.score,
+  0,
+);
+await login(0);
+await assert.rejects(
+  run(`select reorder_curriculum('${u}','lessons',array['${l}']::uuid[])`),
+);
+await run(
+  `select reorder_curriculum('${u}','lessons',array['${next}','${l}']::uuid[])`,
+);
+assert.equal(
+  (await one("select id from lessons order by sort limit 1")).id,
+  next,
+);
+const clone = (await one(`select copy_curriculum('${c}','course') as id`)).id;
+assert.equal(
+  (await one(`select status from courses where id='${clone}'`)).status,
+  "draft",
+);
+assert.equal(
+  (await run(`select * from enrollments where course_id='${clone}'`)).length,
+  0,
+);
+assert.equal(
+  (
+    await run(
+      `select * from lessons join units on units.id=lessons.unit_id where units.course_id='${clone}'`,
+    )
+  ).length,
+  2,
+);
+await login(1);
+await run(
+  `insert into attendance_records(group_id,student_id,starts_at,status,minutes) values('${group1}','${users[3]}',now(),'present',45)`,
+);
+await assert.rejects(
+  run(
+    `insert into attendance_records(group_id,student_id,starts_at,status,minutes) values('${group2}','${users[4]}',now(),'present',45)`,
+  ),
+);
+await login(2);
+assert.equal((await run("select * from attendance_records")).length, 0);
+assert.equal((await run(`select * from course_results('${c}')`)).length, 1);
+await login(3);
+const grades = await one(`select * from course_results('${c}')`);
+assert.equal(Number(grades.minutes_present), 45);
+assert.equal(Number(grades.task_avg), 85);
+assert.equal(Number(grades.exam_avg), 50);
+assert.equal(grades.final_percent, null);
 await db.close();
 console.log("Studio integration passed");

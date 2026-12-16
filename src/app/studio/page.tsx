@@ -3,8 +3,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase as db } from "@/lib/supabase";
 import "./studio.css";
+import Gradebook from "./Gradebook";
+import { Content, LessonEditor } from "./Lesson";
 
 type Row = Record<string, any>;
+const ordered = (a: Row, b: Row) => a.sort - b.sort || a.id.localeCompare(b.id);
 const stages = [
   "البيانات الأساسية",
   "نوع الدورة",
@@ -64,6 +67,7 @@ function options(name: string, label: string, values: string[], v = "") {
   );
 }
 export default function Studio() {
+  const [editing, edit] = useState<Row>();
   const [data, set] = useState<Record<string, Row[]>>({}),
     [me, user] = useState<Row>({}),
     [course, choose] = useState(""),
@@ -80,6 +84,11 @@ export default function Studio() {
     const {
       data: { user: u },
     } = await db.auth.getUser();
+    if (!u) {
+      set({});
+      user({});
+      test(undefined);
+    }
     if (!u) throw Error("سجّل الدخول للوصول إلى دوراتك.");
     const { data: p, error } = await db
       .from("profiles")
@@ -96,6 +105,7 @@ export default function Studio() {
       "lesson_progress",
       "profiles",
       "course_groups",
+      "attendance_records",
       "group_members",
       "quizzes",
       "quiz_attempts",
@@ -103,7 +113,14 @@ export default function Studio() {
       "submissions",
       "certificates",
       ...(p.role === "admin"
-        ? ["question_banks", "questions", "exam_items", "studio_log"]
+        ? [
+            "curriculum_templates",
+            "exam_extensions",
+            "question_banks",
+            "questions",
+            "exam_items",
+            "studio_log",
+          ]
         : []),
     ];
     const rows: Record<string, Row[]> = Object.fromEntries(
@@ -145,6 +162,16 @@ export default function Studio() {
   }
   useEffect(() => {
     run(async () => {}, "");
+    const sub = db?.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        set({});
+        user({});
+        test(undefined);
+        edit(undefined);
+        choose("");
+      }
+    });
+    return () => sub?.data.subscription.unsubscribe();
   }, []);
   async function save(table: string, values: Row, id?: string) {
     const q = id
@@ -211,11 +238,11 @@ export default function Studio() {
   const c = data.courses?.find((r) => r.id === course);
   const list = (t: string) =>
     data[t]?.filter((r) => r.course_id === course) || [];
-  const units = list("units").sort((a, b) => a.sort - b.sort);
+  const units = list("units").sort(ordered);
   const lessons =
     data.lessons
       ?.filter((l) => units.some((u) => u.id === l.unit_id))
-      .sort((a, b) => a.sort - b.sort) || [];
+      .sort(ordered) || [];
   const name = (id: string) => {
     const p = data.profiles.find((x) => x.id === id);
     return p?.full_name || p?.email || id;
@@ -227,6 +254,77 @@ export default function Studio() {
   };
   const text = (n: string, l: string) =>
     field(n, l, "text", c?.[n] || "", n === "title_ar");
+  async function rpc(fn: string, args: Row) {
+    const { data, error } = await db.rpc(fn, args);
+    if (error) throw error;
+    return data;
+  }
+  const audience = (
+    <label>
+      المجموعة
+      <select name="group_id" required={!admin}>
+        <option value="">{admin ? "الدورة كلها" : "اختر مجموعة"}</option>
+        {list("course_groups").map((g) => (
+          <option key={g.id} value={g.id}>
+            {g.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  function order(
+    kind: "units" | "lessons",
+    parent: string,
+    rows: Row[],
+    id: string,
+  ) {
+    const ids = rows.map((x) => x.id);
+    const i = ids.indexOf(id);
+    const move = (from: number, to: number) => {
+      if (from < 0 || to < 0 || to >= ids.length || from === to) return;
+      ids.splice(to, 0, ...ids.splice(from, 1));
+      run(() => rpc("reorder_curriculum", { parent, kind, ids }));
+    };
+    return (
+      admin &&
+      step === 2 && (
+        <div
+          className="order"
+          draggable
+          onDragStart={(e) => e.dataTransfer.setData("text/plain", id)}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            move(ids.indexOf(e.dataTransfer.getData("text/plain")), i);
+          }}
+        >
+          ⠿ {rows[i].title}
+          <button disabled={busy || !i} onClick={() => move(i, i - 1)}>
+            ↑
+          </button>
+          <button
+            disabled={busy || i === ids.length - 1}
+            onClick={() => move(i, i + 1)}
+          >
+            ↓
+          </button>
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(() =>
+                rpc("copy_curriculum", {
+                  source_id: id,
+                  kind: kind === "units" ? "unit" : "lesson",
+                }),
+              )
+            }
+          >
+            نسخ
+          </button>
+        </div>
+      )
+    );
+  }
   const groups = course && (
     <>
       {admin && (
@@ -289,7 +387,65 @@ export default function Studio() {
           {list("group_members")
             .filter((m) => m.group_id === g.id)
             .map((m) => (
-              <p key={m.student_id}>{name(m.student_id)}</p>
+              <details key={m.student_id}>
+                <summary>{name(m.student_id)}</summary>
+                {form(
+                  "تسجيل الحضور",
+                  <>
+                    {field(
+                      "starts_at",
+                      "موعد الحصة",
+                      "datetime-local",
+                      "",
+                      true,
+                    )}
+                    {field(
+                      "minutes",
+                      "مدة الحصة بالدقائق",
+                      "number",
+                      "60",
+                      true,
+                    )}
+                    <label>
+                      الحالة
+                      <select name="status">
+                        <option value="present">حاضر</option>
+                        <option value="absent">غائب</option>
+                        <option value="excused">بعذر</option>
+                      </select>
+                    </label>
+                  </>,
+                  async (v) => {
+                    const { error } = await db
+                      .from("attendance_records")
+                      .upsert(
+                        {
+                          ...v,
+                          starts_at: new Date(v.starts_at).toISOString(),
+                          student_id: m.student_id,
+                          group_id: g.id,
+                        },
+                        { onConflict: "group_id,student_id,starts_at" },
+                      );
+                    if (error) throw error;
+                  },
+                )}
+                {data.attendance_records
+                  .filter(
+                    (a) => a.group_id === g.id && a.student_id === m.student_id,
+                  )
+                  .map((a) => (
+                    <p key={a.id}>
+                      {new Date(a.starts_at).toLocaleString()} · {a.minutes}{" "}
+                      دقيقة ·{" "}
+                      {
+                        { present: "حاضر", absent: "غائب", excused: "بعذر" }[
+                          a.status
+                        ]
+                      }
+                    </p>
+                  ))}
+              </details>
             ))}
         </article>
       ))}
@@ -320,8 +476,10 @@ export default function Studio() {
           <label>
             الدورة
             <select
+              disabled={!!attempt || busy}
               value={course}
               onChange={(e) => {
+                edit(undefined);
                 choose(e.target.value);
                 go(0);
                 open(0);
@@ -391,7 +549,8 @@ export default function Studio() {
                   },
                   "حفظ ومتابعة",
                 )}
-              {step === 1 &&
+              {c &&
+                step === 1 &&
                 form(
                   "نمط التعلّم",
                   options(
@@ -426,52 +585,107 @@ export default function Studio() {
                       }),
                     "إضافة",
                   )}
-                  {form(
-                    "درس جديد",
+                  {units.length > 0 && (
                     <>
-                      {select("unit_id", "الوحدة", units)}
-                      {field("title", "عنوان الدرس", "text", "", true)}
-                      {options(
-                        "type",
-                        "المحتوى",
-                        [
-                          "text",
-                          "reading",
-                          "video",
-                          "audio",
-                          "pdf",
-                          "external",
-                          "live",
-                          "book",
-                        ],
-                        "text",
-                      )}
+                      <button
+                        onClick={() => edit({ key: crypto.randomUUID() })}
+                      >
+                        درس جديد
+                      </button>
                       <label>
-                        النص
-                        <textarea name="content" dir="auto" />
+                        مكتبة القوالب
+                        <select
+                          value=""
+                          onChange={(e) => {
+                            const t = data.curriculum_templates.find(
+                              (x) => x.id === e.target.value,
+                            );
+                            if (t)
+                              edit({ ...t.body, key: crypto.randomUUID() });
+                          }}
+                        >
+                          <option value="">إنشاء من قالب</option>
+                          {data.curriculum_templates.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.title}
+                            </option>
+                          ))}
+                        </select>
                       </label>
-                      {field("video_url", "رابط HTTPS", "url")}
-                      {field("duration_seconds", "المدة بالثواني", "number")}
-                      {field("available_at", "يوم الإتاحة", "date")}
-                    </>,
-                    (v) => save("lessons", { ...v, sort: lessons.length }),
-                    "إضافة",
+                      {editing && (
+                        <>
+                          <button onClick={() => edit(undefined)}>
+                            إغلاق المحرر
+                          </button>
+                          <LessonEditor
+                            key={editing.id || editing.key}
+                            lesson={editing}
+                            units={units}
+                            busy={busy}
+                            submit={(v, template) =>
+                              run(async () => {
+                                if (template) {
+                                  const { unit_id, available_at, ...body } = v;
+                                  await save("curriculum_templates", {
+                                    title: v.title,
+                                    body,
+                                  });
+                                  return;
+                                }
+                                await save(
+                                  "lessons",
+                                  {
+                                    ...v,
+                                    sort:
+                                      editing.unit_id === v.unit_id
+                                        ? editing.sort
+                                        : Math.max(
+                                            -1,
+                                            ...lessons.map((x) => x.sort),
+                                          ) + 1,
+                                  },
+                                  editing.id,
+                                );
+                                edit(undefined);
+                              })
+                            }
+                          />
+                        </>
+                      )}
+                    </>
                   )}
                 </>
               )}
               {step === 3 && groups}
-              {step === 4 &&
+              {c &&
+                step === 4 &&
                 form(
                   "التسعير",
                   field("price", "السعر", "number", c.price, true),
                   (v) => update(v, 5)(),
                 )}
-              {step === 5 && (
+              {c && step === 5 && (
                 <article>
                   <h2>
                     {c.title_ar} · {c.price}
                   </h2>
                   {c.description_ar}
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        const id = await rpc("copy_curriculum", {
+                          source_id: course,
+                          kind: "course",
+                        });
+                        choose(id);
+                        edit(undefined);
+                        go(0);
+                      })
+                    }
+                  >
+                    نسخ الدورة ومنهجها كمسودة
+                  </button>
                   <p>
                     {units.length} وحدات · {lessons.length} دروس ·{" "}
                     {list("enrollments").length} طلاب
@@ -504,28 +718,74 @@ export default function Studio() {
             units.map((u) => (
               <section key={u.id}>
                 <h2>{u.title}</h2>
+                {order("units", course, units, u.id)}
                 {lessons
                   .filter((l) => l.unit_id === u.id)
                   .map((l) => {
-                    const url = /^https:\/\//i.test(l.video_url)
-                      ? l.video_url
-                      : null;
                     return (
                       <article key={l.id}>
-                        <h3>{l.title}</h3>
-                        <p dir="auto" style={{ whiteSpace: "pre-wrap" }}>
-                          {l.content}
-                        </p>
-                        {url &&
-                          (l.type === "video" ? (
-                            <video controls src={url} />
-                          ) : l.type === "audio" ? (
-                            <audio controls src={url} />
-                          ) : (
-                            <a href={url} target="_blank" rel="noreferrer">
-                              فتح المورد ↗
-                            </a>
-                          ))}
+                        {order(
+                          "lessons",
+                          u.id,
+                          lessons.filter((x) => x.unit_id === u.id),
+                          l.id,
+                        )}
+                        <Content lesson={l} />
+                        {admin && step === 2 && (
+                          <>
+                            <button
+                              onClick={() => {
+                                edit(l);
+                                window.scrollTo({ top: 0, behavior: "smooth" });
+                              }}
+                            >
+                              تحرير الدرس
+                            </button>
+                            <label>
+                              نقل إلى وحدة
+                              <select
+                                value={l.unit_id}
+                                onChange={(e) => {
+                                  const unit_id = e.target.value;
+                                  if (
+                                    window.confirm(
+                                      "نقل الدرس مع الاحتفاظ بسجل الإتمام؟ سيتغير من يستطيع الوصول إليه.",
+                                    )
+                                  )
+                                    run(() =>
+                                      save(
+                                        "lessons",
+                                        {
+                                          unit_id,
+                                          sort:
+                                            Math.max(
+                                              -1,
+                                              ...data.lessons
+                                                .filter(
+                                                  (x) => x.unit_id === unit_id,
+                                                )
+                                                .map((x) => x.sort),
+                                            ) + 1,
+                                        },
+                                        l.id,
+                                      ),
+                                    );
+                                }}
+                              >
+                                {data.units.map((x) => (
+                                  <option key={x.id} value={x.id}>
+                                    {
+                                      data.courses.find(
+                                        (y) => y.id === x.course_id,
+                                      )?.title_ar
+                                    }{" "}
+                                    · {x.title}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </>
+                        )}
                         {admin && (
                           <button
                             onClick={() =>
@@ -546,11 +806,7 @@ export default function Studio() {
                             <button
                               onClick={() =>
                                 run(() =>
-                                  save("lesson_progress", {
-                                    lesson_id: l.id,
-                                    student_id: me.id,
-                                    completed: true,
-                                  }),
+                                  rpc("complete_lesson", { target: l.id }),
                                 )
                               }
                             >
@@ -565,10 +821,11 @@ export default function Studio() {
           {tab === 1 && groups}
           {tab === 2 && c && (
             <>
-              {admin &&
+              {!student &&
                 form(
                   "واجب جديد",
                   <>
+                    {audience}
                     {field("title", "العنوان", "text", "", true)}
                     {field("description", "التعليمات")}
                     {field("due_date", "التسليم", "date")}
@@ -680,6 +937,24 @@ export default function Studio() {
                   {form(
                     "اختبار جديد",
                     <>
+                      {audience}
+                      {field(
+                        "opens_at",
+                        "يفتح بالتوقيت المحلي",
+                        "datetime-local",
+                      )}
+                      {field(
+                        "closes_at",
+                        "يغلق بالتوقيت المحلي",
+                        "datetime-local",
+                      )}
+                      {field(
+                        "pass_score",
+                        "درجة النجاح من 100",
+                        "number",
+                        "60",
+                        true,
+                      )}
                       {field("title", "العنوان", "text", "", true)}
                       {field("minutes", "الدقائق", "number", "30", true)}
                       {field("attempts", "المحاولات", "number", "1", true)}
@@ -687,10 +962,43 @@ export default function Studio() {
                     (v) =>
                       save("quizzes", {
                         ...v,
+                        opens_at: v.opens_at
+                          ? new Date(v.opens_at).toISOString()
+                          : null,
+                        closes_at: v.closes_at
+                          ? new Date(v.closes_at).toISOString()
+                          : null,
                         status: "draft",
                         course_id: course,
                       }),
                     "إضافة",
+                  )}
+                  {form(
+                    "وقت إضافي قبل بدء المحاولة",
+                    <>
+                      {select("quiz_id", "الاختبار", list("quizzes"))}
+                      {select(
+                        "student_id",
+                        "الطالب",
+                        list("enrollments").map((e) => ({
+                          id: e.student_id,
+                          title: name(e.student_id),
+                        })),
+                      )}
+                      {field(
+                        "minutes",
+                        "دقائق إضافية ضمن فترة الإتاحة",
+                        "number",
+                        "10",
+                        true,
+                      )}
+                    </>,
+                    async (v) => {
+                      const { error } = await db
+                        .from("exam_extensions")
+                        .upsert(v);
+                      if (error) throw error;
+                    },
                   )}
                   {form(
                     "ربط سؤال",
@@ -706,7 +1014,11 @@ export default function Studio() {
               {list("quizzes").map((q) => (
                 <article key={q.id}>
                   <h3>
-                    {q.title} · {q.minutes} دقيقة
+                    {q.title} · {q.minutes} دقيقة · النجاح {q.pass_score}%{" "}
+                    {q.opens_at &&
+                      " من " + new Date(q.opens_at).toLocaleString()}{" "}
+                    {q.closes_at &&
+                      " إلى " + new Date(q.closes_at).toLocaleString()}
                   </h3>
                   {admin && (
                     <>
@@ -758,9 +1070,22 @@ export default function Studio() {
                           <input
                             type="radio"
                             checked={attempt.answers[i.id] === j}
-                            onChange={() =>
-                              run(() => exam(attempt.id, { [i.id]: j }))
-                            }
+                            onChange={() => {
+                              const previous = attempt;
+                              test({
+                                ...attempt,
+                                answers: { ...attempt.answers, [i.id]: j },
+                              });
+                              lock(true);
+                              tell("");
+                              exam(attempt.id, { [i.id]: j })
+                                .then(() => tell("تم الحفظ"))
+                                .catch((e) => {
+                                  test(previous);
+                                  tell(e.message);
+                                })
+                                .finally(() => lock(false));
+                            }}
                           />
                           {o}
                         </label>
@@ -781,6 +1106,38 @@ export default function Studio() {
           )}
           {tab === 4 && c && (
             <>
+              <button onClick={() => run(async () => {}, "تم تحديث النتائج")}>
+                تحديث النتائج
+              </button>
+              {admin &&
+                form(
+                  "توزيع الدرجات",
+                  <>
+                    {field(
+                      "exam_weight",
+                      "وزن الاختبارات من 100",
+                      "number",
+                      c.exam_weight,
+                      true,
+                    )}
+                    {field(
+                      "passing_percent",
+                      "نسبة النجاح",
+                      "number",
+                      c.passing_percent,
+                      true,
+                    )}
+                  </>,
+                  (v) => save("courses", v, c.id),
+                )}
+              <Gradebook
+                key={c.id}
+                course={c}
+                name={name}
+                role={me.role}
+                revision={data}
+              />
+
               {list("enrollments").map((e) => (
                 <article key={e.id}>
                   <h3>{name(e.student_id)}</h3>
@@ -810,6 +1167,7 @@ export default function Studio() {
                   )}
                   {admin && (
                     <button
+                      disabled={busy}
                       onClick={() =>
                         run(async () => {
                           const { error } = await db.rpc("issue_certificate", {
@@ -826,7 +1184,23 @@ export default function Studio() {
                   {list("certificates")
                     .filter((x) => x.student_id === e.student_id)
                     .map((x) => (
-                      <p key={x.id}>شهادة · {x.code}</p>
+                      <section key={x.id} className="award">
+                        <h2>شهادة إتمام</h2>
+                        <p>
+                          تشهد Arabic Light Academy بأن{" "}
+                          {x.issued_details?.student || name(e.student_id)} أتمّ
+                          دورة {x.issued_details?.course || c.title_ar}
+                        </p>
+                        <p>
+                          {x.issued_details?.program ?? c.program} ·{" "}
+                          {x.issued_details?.level ?? c.level} ·{" "}
+                          {new Date(x.issued_at).toLocaleDateString()}
+                        </p>
+                        {x.issued_details?.grade != null && (
+                          <p>النتيجة {x.issued_details.grade}%</p>
+                        )}
+                        <b dir="ltr">{x.code}</b>
+                      </section>
                     ))}
                 </article>
               ))}

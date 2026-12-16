@@ -423,7 +423,6 @@ export function Bars({ data }: { data: [string, number][] }) {
 export function AuthPanel() {
   return (
     <aside className="auth-panel" aria-hidden="true">
-      <img className="panel-photo" src="/images/teacher.jpg" alt="" />
       <div>
         <LogoMark size={64} light />
         <h2 style={{ color: "#fff", fontSize: 32, margin: "14px 0 8px" }}>Arabic Light Academy</h2>
