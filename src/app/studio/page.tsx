@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase as db } from "@/lib/supabase";
 import "./studio.css";
+import { QuestionEditor, ExamSession, Item } from "./Exam";
 import Accounts from "./Accounts";
 import { Submission, FileAnswer } from "./Submission";
 import Gradebook from "./Gradebook";
@@ -70,6 +71,7 @@ function options(name: string, label: string, values: string[], v = "") {
   );
 }
 export default function Studio() {
+  const [query, search] = useState("");
   const [editing, edit] = useState<Row>();
   const [data, set] = useState<Record<string, Row[]>>({}),
     [me, user] = useState<Row>({}),
@@ -182,13 +184,19 @@ export default function Studio() {
     ].indexOf(section);
     if (index >= 0) open(index);
     run(async () => {}, "");
-    const sub = db?.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
+    let current: string | undefined;
+    const sub = db?.auth.onAuthStateChange((event, session) => {
+      const changed = current && session?.user.id !== current;
+      current = session?.user.id;
+      if (event === "SIGNED_OUT" || changed) {
         set({});
         user({});
         test(undefined);
         edit(undefined);
         choose("");
+        open(0);
+        go(0);
+        if (session) window.location.reload();
       }
     });
     return () => sub?.data.subscription.unsubscribe();
@@ -247,14 +255,6 @@ export default function Studio() {
     if (error) throw error;
     test(data.items ? { ...data, id } : undefined);
   }
-  useEffect(() => {
-    if (!attempt) return;
-    const timer = setTimeout(
-      () => run(() => exam(attempt.id, undefined, true), "تم التسليم"),
-      Math.max(0, Date.parse(attempt.deadline) - Date.now() + 500),
-    );
-    return () => clearTimeout(timer);
-  }, [attempt]);
   const c = data.courses?.find((r) => r.id === course);
   const list = (t: string) =>
     data[t]?.filter((r) => r.course_id === course) || [];
@@ -485,6 +485,7 @@ export default function Studio() {
               (student && i === 1) || (!admin && i === 5) ? null : (
                 <button
                   key={s}
+                  disabled={!!attempt || busy}
                   aria-pressed={tab === i}
                   onClick={() => open(i)}
                 >
@@ -959,36 +960,12 @@ export default function Studio() {
                     (v) => save("question_banks", { ...v, owner_id: me.id }),
                     "إضافة",
                   )}
-                  {form(
-                    "سؤال اختيار واحد",
-                    <>
-                      {select("bank_id", "البنك", data.question_banks)}
-                      {field("question", "السؤال", "text", "", true)}
-                      <label>
-                        خيار في كل سطر
-                        <textarea required name="choices" />
-                      </label>
-                      {field(
-                        "correct",
-                        "رقم الإجابة من 1",
-                        "number",
-                        "1",
-                        true,
-                      )}
-                      {field("points", "الدرجة", "number", "10", true)}
-                    </>,
-                    ({ choices, correct, ...v }) => {
-                      const options = choices.trim().split("\n");
-                      if (options.length < 2 || !options[+correct - 1])
-                        throw Error("تحقق من الخيارات والإجابة");
-                      return save("questions", {
-                        ...v,
-                        options,
-                        answer: +correct - 1,
-                      });
-                    },
-                    "إضافة",
-                  )}
+                  <QuestionEditor
+                    banks={data.question_banks}
+                    run={run}
+                    busy={busy}
+                    add={(v) => save("questions", v)}
+                  />
                   {form(
                     "اختبار جديد",
                     <>
@@ -1059,7 +1036,33 @@ export default function Studio() {
                     "ربط سؤال",
                     <>
                       {select("quiz_id", "الاختبار", list("quizzes"))}
-                      {select("question_id", "السؤال", data.questions)}
+                      <label>
+                        بحث في البنك
+                        <input
+                          type="search"
+                          value={query}
+                          placeholder="السؤال أو المهارة أو البنك"
+                          onChange={(e) => search(e.target.value)}
+                        />
+                      </label>
+                      {select(
+                        "question_id",
+                        "السؤال",
+                        data.questions.filter((x) =>
+                          [
+                            x.question,
+                            x.skill,
+                            x.difficulty,
+                            x.question_type,
+                            data.question_banks.find((b) => b.id === x.bank_id)
+                              ?.title,
+                          ].some((t) =>
+                            t
+                              ?.toLowerCase()
+                              .includes(query.trim().toLowerCase()),
+                          ),
+                        ),
+                      )}
                     </>,
                     (v) => save("exam_items", v),
                     "إضافة",
@@ -1077,16 +1080,36 @@ export default function Studio() {
                   </h3>
                   {admin && (
                     <>
-                      {data.exam_items
-                        .filter((x) => x.quiz_id === q.id)
-                        .map((x) => (
-                          <p key={x.question_id}>
-                            {
-                              data.questions.find((r) => r.id === x.question_id)
-                                ?.question
-                            }
-                          </p>
-                        ))}
+                      <details>
+                        <summary>معاينة أسئلة الاختبار</summary>
+                        {data.questions
+                          .filter(
+                            (i) =>
+                              i.quiz_id === q.id ||
+                              data.exam_items.some(
+                                (x) =>
+                                  x.quiz_id === q.id && x.question_id === i.id,
+                              ),
+                          )
+                          .map((i) => (
+                            <div key={i.id}>
+                              <Item item={i} />
+                              <small>
+                                الإجابة ·{" "}
+                                {i.solution
+                                  ? i.solution
+                                      .map((x) =>
+                                        typeof x === "number"
+                                          ? i.options[x]
+                                          : x,
+                                      )
+                                      .join("، ")
+                                  : i.options[i.answer]}{" "}
+                                · {i.explanation}
+                              </small>
+                            </div>
+                          ))}
+                      </details>
                       <button
                         onClick={() =>
                           run(() =>
@@ -1108,54 +1131,25 @@ export default function Studio() {
                     </>
                   )}
                   {student && !attempt && (
-                    <button onClick={() => run(() => exam(q.id), "")}>
+                    <button
+                      disabled={busy}
+                      onClick={() => run(() => exam(q.id), "")}
+                    >
                       بدء أو استئناف
                     </button>
                   )}
                 </article>
               ))}
               {attempt && (
-                <article>
-                  ينتهي {new Date(attempt.deadline).toLocaleString()}
-                  {attempt.items.map((i) => (
-                    <fieldset key={i.id} disabled={busy}>
-                      <legend>{i.question}</legend>
-                      {i.options.map((o, j) => (
-                        <label key={j}>
-                          <input
-                            type="radio"
-                            checked={attempt.answers[i.id] === j}
-                            onChange={() => {
-                              const previous = attempt;
-                              test({
-                                ...attempt,
-                                answers: { ...attempt.answers, [i.id]: j },
-                              });
-                              lock(true);
-                              tell("");
-                              exam(attempt.id, { [i.id]: j })
-                                .then(() => tell("تم الحفظ"))
-                                .catch((e) => {
-                                  test(previous);
-                                  tell(e.message);
-                                })
-                                .finally(() => lock(false));
-                            }}
-                          />
-                          {o}
-                        </label>
-                      ))}
-                    </fieldset>
-                  ))}
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      run(() => exam(attempt.id, undefined, true), "تم التسليم")
-                    }
-                  >
-                    تسليم نهائي
-                  </button>
-                </article>
+                <ExamSession
+                  key={attempt.id}
+                  attempt={attempt}
+                  tell={tell}
+                  complete={() => {
+                    test(undefined);
+                    run(async () => {}, "تم التسليم");
+                  }}
+                />
               )}
             </>
           )}

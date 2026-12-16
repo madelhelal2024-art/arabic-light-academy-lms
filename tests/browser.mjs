@@ -119,11 +119,29 @@ try {
     question: title,
     choices: "أ\nب",
   });
+  await m.getByLabel("نوع السؤال").selectOption("multiple");
+  await form("سؤال إجابات متعددة", {
+    bank_id: { label: title },
+    question: title + " متعدد",
+    choices: "أ\nب\nت",
+    correct: "1,3",
+  });
+  await m.getByLabel("نوع السؤال").selectOption("short");
+  await form("سؤال إجابة قصيرة", {
+    bank_id: { label: title },
+    question: title + " قصير",
+    correct: "عربي\nعَرَبِيّ",
+  });
   await form("اختبار جديد", { title: "اختبار أول", group_id: { label: "G1" } });
   await form("ربط سؤال", {
     quiz_id: { label: "اختبار أول" },
     question_id: { label: title },
   });
+  for (const suffix of [" متعدد", " قصير"])
+    await form("ربط سؤال", {
+      quiz_id: { label: "اختبار أول" },
+      question_id: { label: title + suffix },
+    });
   await action("نشر");
   await click("الدورات");
   await click("6 · المراجعة والنشر");
@@ -188,6 +206,24 @@ try {
   await click("بدء أو استئناف");
   await wait(() => m.locator("[type=radio]").first().click());
   assert.ok(await m.locator("[type=radio]").first().isChecked());
+  await wait(() => m.locator("fieldset input[type=checkbox]").nth(2).click());
+  await wait(() => m.locator("fieldset input[type=checkbox]").nth(0).click());
+  await wait(() => m.locator("fieldset input[maxlength='500']").fill("عَرَبِيّ"));
+  await p.reload();
+  await m.locator("nav").first().waitFor();
+  await box.selectOption(
+    await box
+      .locator("option")
+      .filter({ hasText: title })
+      .getAttribute("value"),
+  );
+  await click("الاختبارات");
+  await click("بدء أو استئناف");
+  assert.equal(
+    await m.locator("fieldset input[maxlength='500']").inputValue(),
+    "عَرَبِيّ",
+  );
+  assert.equal(await m.locator("fieldset input:checked").count(), 3);
   await action("تسليم نهائي");
   console.log("student submitted");
   await p.goto(origin + "/dashboard/student");
@@ -236,7 +272,7 @@ try {
   const file = await download;
   assert.match(fs.readFileSync(await file.path(), "utf8"), /96/);
   assert.match(await m.innerText(), /ALA-/);
-  assert.match(await m.innerText(), /10\s*\/\s*10/);
+  assert.match(await m.innerText(), /30\s*\/\s*30/);
   await click("الواجبات");
   assert.match(await m.innerText(), /ممتاز/);
   console.log("Browser acceptance passed");

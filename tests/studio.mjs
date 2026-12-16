@@ -16,6 +16,7 @@ for (const path of [
   "migrations/202612160004_gradebook",
   "migrations/202612160005_certificate",
   "migrations/202612160006_work",
+  "migrations/202612160007_exam",
 ])
   await db.exec(
     readFileSync("supabase/" + path + ".sql", "utf8").replace(
@@ -248,5 +249,54 @@ await login(0);
 await run(`update profiles set status='active' where id='${users[3]}'`);
 await login(3);
 assert.equal((await read()).file, file);
+await login(0);
+const mixed = await id(
+  `insert into quizzes(course_id,title,attempts) values('${c}','Mixed',3)`,
+);
+const many = await id(
+  `insert into questions(quiz_id,question,options,answer,question_type,solution) values('${mixed}','Select two','["X","Y","Z"]',0,'multiple','[0,2]')`,
+);
+const dict = await id(
+  `insert into questions(quiz_id,question,options,answer,question_type,solution,explanation) values('${mixed}','Listen','[]',0,'dictation','["مَرْحَبًا","مرحبا"]','secret text')`,
+);
+await login(3);
+const startMixed = () => one(`select take_exam('${mixed}') as result`);
+const respond = (data, finish = false) =>
+  one(
+    `select take_exam('${mixed}','${JSON.stringify(data)}',${finish}) as result`,
+  );
+const mixedItems = (await startMixed()).result.items;
+assert.ok(!JSON.stringify(mixedItems).includes("secret text"));
+assert.ok(!JSON.stringify(mixedItems).includes("مرحبا"));
+await assert.rejects(respond({ [many]: [0, 0] }));
+await assert.rejects(respond({ [many]: [0, 3] }));
+await assert.rejects(respond({ [dict]: "x".repeat(501) }));
+await respond({ [many]: [2, 0] });
+await login(0);
+await run(`update questions set solution='["new"]' where id='${dict}'`);
+await login(3);
+assert.deepEqual((await startMixed()).result.answers[many], [2, 0]);
+assert.equal((await respond({ [dict]: " مَرْحَبًا " }, true)).result.score, 20);
+await startMixed();
+assert.equal(
+  (await respond({ [dict]: "مرحبا", [many]: [2] }, true)).result.score,
+  0,
+);
+await startMixed();
+await respond({ [dict]: "new" });
+await assert.rejects(run("select finish_due_attempts()"));
+await db.exec(
+  "reset role;update quiz_attempts set deadline=now()-interval '2 seconds' where finished_at is null",
+);
+assert.equal((await one("select finish_due_attempts() as n")).n, 1);
+assert.equal((await one("select finish_due_attempts() as n")).n, 0);
+assert.equal(
+  (
+    await one(
+      `select score from quiz_attempts where quiz_id='${mixed}' order by finished_at desc limit 1`,
+    )
+  ).score,
+  10,
+);
 await db.close();
 console.log("Studio integration passed");
