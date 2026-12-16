@@ -10,6 +10,10 @@ assert.deepEqual(
   ["admin", "instructor", "instructor", "student", "student"],
 );
 const browser = await chromium.launch({
+  args: [
+    "--use-fake-device-for-media-stream",
+    "--use-fake-ui-for-media-stream",
+  ],
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
 });
 let p, m;
@@ -29,7 +33,8 @@ const form = async (name, fields, submit) => {
   console.log("form", name);
   const f = m
     .locator("form")
-    .filter({ has: p.getByRole("heading", { name, exact: true }) });
+    .filter({ has: p.getByRole("heading", { name, exact: true }) })
+    .first();
   for (const [key, value] of Object.entries(fields)) {
     const field = f.locator("[name=" + key + "]");
     if (typeof value === "object") await field.selectOption(value);
@@ -140,7 +145,45 @@ try {
       m.getByText("إكمال الدرس", { exact: true }).first().click(),
     );
   await click("الواجبات");
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+    "base64",
+  );
+  await m
+    .locator("input[type=file]")
+    .setInputFiles({ name: "writing.png", mimeType: "image/png", buffer: png });
   await form("الإجابة", { content: "إجابتي" });
+  await m.getByRole("button", { name: /جلب المرفق/ }).click();
+  const attachment = p.waitForEvent("download");
+  await m.getByText("تنزيل المرفق").click();
+  assert.deepEqual(fs.readFileSync(await (await attachment).path()), png);
+  const student = p;
+  await enter(1);
+  await click("الواجبات");
+  await form("التصحيح", {
+    status: { value: "resubmit" },
+    feedback: "سجّل صوتك",
+  });
+  p = student;
+  await p.reload();
+  m = p.locator("main.studio");
+  await m.locator("nav").first().waitFor();
+  const box = m.locator("select").first();
+  await box.selectOption(
+    await box
+      .locator("option")
+      .filter({ hasText: title })
+      .getAttribute("value"),
+  );
+  await click("الواجبات");
+  assert.match(await m.innerText(), /مطلوب إعادة التسليم/);
+  await click("تسجيل إجابة صوتية");
+  await m.getByText("إيقاف التسجيل").waitFor();
+  await p.waitForTimeout(1300);
+  await click("إيقاف التسجيل");
+  await m.locator("form audio").waitFor();
+  await action("تسليم");
+  console.log("image download and voice resubmission passed");
   await click("الاختبارات");
   await click("بدء أو استئناف");
   await wait(() => m.locator("[type=radio]").first().click());
@@ -166,6 +209,12 @@ try {
   await m.getByText("Test 3", { exact: true }).click();
   await form("تسجيل الحضور", { starts_at: "2026-12-01T09:00", minutes: "45" });
   await click("الواجبات");
+  await m.getByRole("button", { name: /استماع إلى التسجيل/ }).click();
+  await m.locator(".private-answer audio").waitFor();
+  await p.waitForFunction(
+    () => document.querySelector(".private-answer audio")?.readyState >= 1,
+  );
+  assert.equal(await m.locator(".private-answer").count(), 2);
   await form("التصحيح", { grade: "18", feedback: "ممتاز" });
   p = admin;
   m = p.locator("main.studio");

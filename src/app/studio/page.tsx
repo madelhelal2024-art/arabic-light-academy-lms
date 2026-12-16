@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase as db } from "@/lib/supabase";
 import "./studio.css";
+import Accounts from "./Accounts";
+import { Submission, FileAnswer } from "./Submission";
 import Gradebook from "./Gradebook";
 import { Content, LessonEditor } from "./Lesson";
 
@@ -22,6 +24,7 @@ const sections = [
   "الواجبات",
   "الاختبارات",
   "النتائج والشهادات",
+  "الحسابات",
 ];
 function field(
   name: string,
@@ -95,8 +98,14 @@ export default function Studio() {
       .select("*")
       .eq("id", u.id)
       .single();
-    if (error || p.status !== "active")
+    if (error || p?.status !== "active") {
+      set({});
+      user({});
+      test(undefined);
+      edit(undefined);
+      choose("");
       throw Error(error?.message || "الحساب غير نشط");
+    }
     const tables = [
       "courses",
       "units",
@@ -144,6 +153,7 @@ export default function Studio() {
           (e) => e.course_id === c.id,
         ),
       );
+    if ((await db.auth.getSession()).data.session?.user.id !== p.id) return;
     set(rows);
     user(p);
   }
@@ -161,6 +171,16 @@ export default function Studio() {
     }
   }
   useEffect(() => {
+    const section = new URLSearchParams(location.search).get("section");
+    const index = [
+      "courses",
+      "groups",
+      "assignments",
+      "exams",
+      "results",
+      "accounts",
+    ].indexOf(section);
+    if (index >= 0) open(index);
     run(async () => {}, "");
     const sub = db?.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
@@ -462,7 +482,7 @@ export default function Studio() {
         <>
           <nav>
             {sections.map((s, i) =>
-              student && i === 1 ? null : (
+              (student && i === 1) || (!admin && i === 5) ? null : (
                 <button
                   key={s}
                   aria-pressed={tab === i}
@@ -473,26 +493,30 @@ export default function Studio() {
               ),
             )}
           </nav>
-          <label>
-            الدورة
-            <select
-              disabled={!!attempt || busy}
-              value={course}
-              onChange={(e) => {
-                edit(undefined);
-                choose(e.target.value);
-                go(0);
-                open(0);
-              }}
-            >
-              <option value="">{admin ? "دورة جديدة" : "اختر دورة"}</option>
-              {data.courses.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.title_ar} · {r.status}
-                </option>
-              ))}
-            </select>
-          </label>
+          {tab === 5 && admin && <Accounts data={data} busy={busy} run={run} />}
+          {tab !== 5 && (
+            <label>
+              الدورة
+              <select
+                disabled={!!attempt || busy}
+                value={course}
+                onChange={(e) => {
+                  edit(undefined);
+                  choose(e.target.value);
+                  go(0);
+                  if (!e.target.value) open(0);
+                }}
+              >
+                <option value="">{admin ? "دورة جديدة" : "اختر دورة"}</option>
+                {data.courses.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.title_ar} · {r.status}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!course && tab > 0 && tab < 5 && <p>اختر دورة لعرض هذا القسم.</p>}
           {!course && !admin && !data.courses.length && (
             <p>لا توجد دورات متاحة لحسابك.</p>
           )}
@@ -840,26 +864,24 @@ export default function Studio() {
                     {a.title} · {a.due_date}
                   </h2>
                   {a.description}
-                  {student &&
-                    form(
-                      "الإجابة",
-                      <textarea required name="content" />,
-                      (v) =>
-                        save("submissions", {
-                          ...v,
-                          student_id: me.id,
-                          assignment_id: a.id,
-                        }),
-                      "تسليم",
-                    )}
+                  {student && <Submission id={a.id} run={run} busy={busy} />}
                   {data.submissions
                     .filter((s) => s.assignment_id === a.id)
+                    .sort((x, y) => y.created_at.localeCompare(x.created_at))
                     .map((s) => (
                       <section key={s.id}>
                         <p>
                           {name(s.student_id)} · {s.created_at}
                         </p>
-                        {s.content}
+                        <p dir="auto">{s.content}</p>
+                        <FileAnswer submission={s} />
+                        {s.status === "resubmit" && (
+                          <strong>مطلوب إعادة التسليم</strong>
+                        )}
+                        {a.due_date &&
+                          s.created_at.slice(0, 10) > a.due_date && (
+                            <small> · تسليم متأخر</small>
+                          )}
                         <p>
                           {s.grade ?? "قيد التصحيح"} / {a.points} · {s.feedback}
                         </p>
@@ -872,8 +894,24 @@ export default function Studio() {
                                 "الدرجة",
                                 "number",
                                 s.grade ?? "",
-                                true,
+                                false,
                               )}
+                              <label>
+                                القرار
+                                <select
+                                  name="status"
+                                  defaultValue={
+                                    s.status === "resubmit"
+                                      ? "resubmit"
+                                      : "graded"
+                                  }
+                                >
+                                  <option value="graded">اعتماد الدرجة</option>
+                                  <option value="resubmit">
+                                    طلب إعادة التسليم
+                                  </option>
+                                </select>
+                              </label>
                               {field(
                                 "feedback",
                                 "الملاحظات",
@@ -881,12 +919,29 @@ export default function Studio() {
                                 s.feedback,
                               )}
                             </>,
-                            (v) =>
-                              save(
+                            async (v) => {
+                              if (
+                                v.status === "graded" &&
+                                (v.grade == null || Number(v.grade) > a.points)
+                              )
+                                throw Error("أدخل درجة ضمن الحد المتاح.");
+                              if (
+                                v.status === "resubmit" &&
+                                !v.feedback?.trim()
+                              )
+                                throw Error(
+                                  "وضّح للطالب المطلوب عند إعادة التسليم.",
+                                );
+                              await save(
                                 "submissions",
-                                { ...v, status: "graded" },
+                                {
+                                  ...v,
+                                  grade:
+                                    v.status === "resubmit" ? null : v.grade,
+                                },
                                 s.id,
-                              ),
+                              );
+                            },
                           )}
                       </section>
                     ))}

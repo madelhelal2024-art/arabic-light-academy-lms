@@ -307,7 +307,7 @@ function FloatButtons() {
 }
 
 /* ================= chrome: hide header/footer on auth pages ================= */
-const BARE_ROUTES = ["/login", "/register", "/forgot", "/demo", "/meeting"];
+const BARE_ROUTES = ["/login", "/register", "/forgot", "/set-password", "/demo", "/meeting"];
 export function Chrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "";
   const bare = BARE_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));

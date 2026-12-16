@@ -15,6 +15,7 @@ for (const path of [
   "migrations/202612160003_groups",
   "migrations/202612160004_gradebook",
   "migrations/202612160005_certificate",
+  "migrations/202612160006_work",
 ])
   await db.exec(
     readFileSync("supabase/" + path + ".sql", "utf8").replace(
@@ -103,7 +104,9 @@ await login(0);
 const issue = (i) =>
   one(`select issue_certificate('${c}','${users[i]}') as code`);
 await assert.rejects(issue(4));
-await run("update courses set passing_percent=99");await assert.rejects(issue(3));await run("update courses set passing_percent=60");
+await run("update courses set passing_percent=99");
+await assert.rejects(issue(3));
+await run("update courses set passing_percent=60");
 const serial = (await issue(3)).code;
 assert.equal((await issue(3)).code, serial);
 await login(3);
@@ -209,5 +212,41 @@ assert.equal(Number(grades.minutes_present), 45);
 assert.equal(Number(grades.task_avg), 85);
 assert.equal(Number(grades.exam_avg), 50);
 assert.equal(grades.final_percent, null);
+await login(3);
+const file = Buffer.from("%PDF-1.7\n").toString("base64");
+const answer = await one(
+  `select submit_work('${task}','Document','application/pdf','${file}') as id`,
+);
+const read = () => one(`select read_work_file('${answer.id}') as file`);
+assert.equal((await read()).file, file);
+await assert.rejects(
+  run(`select submit_work('${task}',null,'image/png','${file}')`),
+);
+await assert.rejects(
+  run(
+    `select submit_work('${task}',null,'application/pdf',repeat('A',4194305))`,
+  ),
+);
+await assert.rejects(run(`select submit_work('${task}','')`));
+await assert.rejects(run("update submission_files set payload='new'"));
+await login(4);
+assert.equal((await read()).file, null);
+await login(2);
+assert.equal((await read()).file, null);
+await login(1);
+assert.equal((await read()).file, file);
+await run(
+  `update submissions set status='resubmit',feedback='again',grade=null where id='${answer.id}'`,
+);
+await login(0);
+assert.equal((await read()).file, file);
+await run(`update profiles set status='disabled' where id='${users[3]}'`);
+await login(3);
+assert.equal((await read()).file, null);
+await assert.rejects(run(`select submit_work('${task}','no')`));
+await login(0);
+await run(`update profiles set status='active' where id='${users[3]}'`);
+await login(3);
+assert.equal((await read()).file, file);
 await db.close();
 console.log("Studio integration passed");

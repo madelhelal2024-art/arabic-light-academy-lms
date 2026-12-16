@@ -8,8 +8,9 @@ const BROWN = "#4A2A18", BROWN2 = "#6B3A1F", ORANGE = "#E67E22", CREAM = "#FDF6E
 // Discreet internal entry point for previewing the three dashboards.
 // Not linked from anywhere on the public site.
 export default function Demo() {
-  const { loginDemo } = useStore();
+  const { loginDemo,supabaseEnabled } = useStore();
   const router = useRouter();
+  if(supabaseEnabled)return <a href="/login">تسجيل الدخول</a>;
   const go = (role: string) => { loginDemo(role); router.push(`/dashboard/${role}`); };
 
   const btn = (bg: string, color: string, border: string): React.CSSProperties => ({

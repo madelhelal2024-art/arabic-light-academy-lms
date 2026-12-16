@@ -20,6 +20,7 @@ await db.exec(read("migrations/202612160002_curriculum"));
 await db.exec(read("migrations/202612160003_groups"));
 await db.exec(read("migrations/202612160004_gradebook"));
 await db.exec(read("migrations/202612160005_certificate"));
+await db.exec(read("migrations/202612160006_work"));
 const bootstrap = read("optional/import_academy");
 await db.exec(bootstrap);
 await db.exec(`update enrollments set paused=true;

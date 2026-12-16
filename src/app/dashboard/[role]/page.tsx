@@ -169,11 +169,24 @@ export default function Dashboard(){
  const searchRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{const h=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchRef.current?.focus();}};
  window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h);},[]);
+ useEffect(()=>{if(store.supabaseEnabled&&state.user&&role!==state.user.role)router.replace("/dashboard/"+state.user.role)},[role,state.user,store.supabaseEnabled,router]);
+ if(store.supabaseEnabled&&state.user&&role!==state.user.role)return null;
  if(!state.user) return <div className="wrap" style={{padding:60}}><style>{ALA_STYLE}</style>
  <Empty icon="lock" title="سجّل الدخول أولًا" text={`استخدم الدخول التجريبي الفوري لتجربة ${TITLES[role as string]||"اللوحة"}`} cta="تسجيل الدخول" href="/login"/></div>;
  const menu=MENUS[role as string]||MENUS.student;
  const flash=(m:string)=>{setMsg(m);setTimeout(()=>setMsg(""),3500);};
- const go=(k:string)=>{if(k.startsWith("/"))router.push(k);else setSec(k);};
+ const go=(k:string)=>{
+ if(store.supabaseEnabled){
+ const routes:Record<string,string>={
+ users:"accounts",students:role==="admin"?"accounts":"groups",instructors:"accounts",
+ courses:"courses",builder:"courses",mycourses:"courses",units:"courses",lessons:"courses",
+ enrollments:"groups",activestudents:"groups",assignments:"assignments",newassign:"assignments",
+ submissions:"assignments",pendingassign:"assignments",quizzes:"exams",quizzes2:"exams",
+ qresults:"results",certificates:"results",quizresults:"results",progress:"results",attendance:"results"
+ };
+ if(routes[k])return router.push("/studio?section="+routes[k]);
+ }
+ if(k.startsWith("/"))router.push(k);else setSec(k);};
  const unread=state.messages.filter((m:any)=>!m.read).length+state.announcements.length;
  const firstMatch=menu.flatMap(([,items]:any)=>items).find((i:any)=>q&&i[2].includes(q));
  return <div className={"dash"+(collapsed?" ala-collapsed":"")} style={{gridTemplateColumns:collapsed?"78px 1fr":"270px 1fr"}}>

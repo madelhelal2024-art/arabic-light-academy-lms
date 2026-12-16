@@ -14,7 +14,7 @@ export default function Forgot() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    if (supabase) await supabase.auth.resetPasswordForEmail(email.trim());
+    if (supabase) await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+"/set-password"});
     setBusy(false);
     setDone(true);
   };

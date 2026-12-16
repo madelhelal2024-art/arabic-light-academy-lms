@@ -24,16 +24,33 @@ const initial = () => ({
 export function StoreProvider({children}:{children:React.ReactNode}){
   const [state,setState]=useState<any>(initial);
   const [ready,setReady]=useState(false);
-  useEffect(()=>{ try{ const s=localStorage.getItem("ala-v3"); if(s){ const p=JSON.parse(s); const base=initial(); const courses=(p.courses||base.courses).map((c:any)=>{ const seed=base.courses.find((x:any)=>x.id===c.id); return seed?{...c,status:seed.status,img:seed.img,titleEn:seed.titleEn,durationLabel:seed.durationLabel,lessonsCount:seed.lessonsCount}:c; }); setState({...base,...p,courses}); } }catch{} setReady(true); },[]);
-  useEffect(()=>{ if(ready) try{ localStorage.setItem("ala-v3",JSON.stringify(state)); }catch{} },[state,ready]);
+  useEffect(()=>{ try{ const s=localStorage.getItem("ala-v3"); if(s){ const p=JSON.parse(s); const base=initial(); const courses=(p.courses||base.courses).map((c:any)=>{ const seed=base.courses.find((x:any)=>x.id===c.id); return seed?{...c,status:seed.status,img:seed.img,titleEn:seed.titleEn,durationLabel:seed.durationLabel,lessonsCount:seed.lessonsCount}:c; }); setState({...base,...p,courses,user:supabase?null:p.user}); } }catch{} setReady(true); },[]);
+  useEffect(()=>{ if(ready) try{ localStorage.setItem("ala-v3",JSON.stringify(supabase?{...state,user:null}:state)); }catch{} },[state,ready]);
   useEffect(()=>{ document.documentElement.dataset.theme = state.dark?"dark":"light"; },[state.dark]);
   const update=(fn:(s:any)=>any)=>setState((s:any)=>fn({...s}));
+  useEffect(()=>{
+    if(!supabase)return;
+    let generation=0;
+    const {data}=supabase.auth.onAuthStateChange((_event,session)=>{
+      const request=++generation;
+      if(!session){update(s=>({...s,user:null}));return}
+      setTimeout(async()=>{
+        if(request!==generation)return;
+        const {data:profile}=await supabase.from("profiles").select("id,full_name,email,role,status").eq("id",session.user.id).single();
+        if(request!==generation)return;
+        const user=profile?.status==="active"?{id:profile.id,name:profile.full_name||profile.email,email:profile.email,role:profile.role,emoji:"🎓"}:null;
+        update(s=>({...s,user}));
+      },0);
+    });
+    return ()=>{generation++;data.subscription.unsubscribe()};
+  },[]);
   const api={
     state, ready, supabaseEnabled,
-    loginDemo:(role:string)=>update(s=>({...s,user:(demoUsers as any)[role]})),
+    loginDemo:(role:string)=>!supabase&&update(s=>({...s,user:(demoUsers as any)[role]})),
     loginEmail: async (email:string,password:string)=>{
       if(supabase){ const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error) return error.message;
         const {data:prof}=await supabase.from("profiles").select("*").eq("id",data.user.id).single();
+        if(prof?.status!=="active"){await supabase.auth.signOut({scope:"local"});return "الحساب غير متاح"}
         update(s=>({...s,user:{id:data.user.id,name:prof?.full_name||email,email,role:prof?.role||"student",emoji:"🎓"}})); return null; }
       const role=email.startsWith("admin")?"admin":email.startsWith("instructor")?"instructor":"student";
       update(s=>({...s,user:{...(demoUsers as any)[role],email}})); return null;
