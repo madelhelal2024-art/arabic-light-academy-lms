@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore, courseProgress } from "@/lib/store";
-import { categories, seedBooks, seedLive, plans } from "@/lib/seed";
-import { meetingPath, newRoomSlug, sanitizeRoom } from "@/lib/meeting";
+import { categories, seedBooks, seedLive, plans, instructors } from "@/lib/seed";
+import { meetingPath, newRoomSlug, sanitizeRoom, teacherRoom } from "@/lib/meeting";
 import { Bars, CourseCard, inst } from "@/components/ui";
 
 const MENUS:any={
@@ -543,7 +543,22 @@ function Section({sec:rawSec,role,store,flash,setSec}:any){
  const copyLink=async(room:string,title?:string)=>{const link=window.location.origin+meetingPath(room,title);
   try{await navigator.clipboard.writeText(link);flash("تم نسخ رابط الدعوة — شاركه مع طلابك");}catch{window.prompt("انسخ رابط الدعوة:",link);}};
  return <><h1> الحصص المباشرة وغرفة الاجتماع</h1>
- <p className="mut">غرفة اجتماع مباشر بالصوت والصورة ومشاركة الشاشة عبر Jitsi Meet — تعمل فورًا بدون أي إعداد.</p>
+ <p className="mut">غرفة اجتماع المنصة المباشرة بالصوت والصورة ومشاركة الشاشة — تعمل فورًا بدون أي إعداد، ولكل معلم غرفته الخاصة.</p>
+ {(()=>{const teachers=[{id:"u-inst",name:"أ. محمد الهلال",title:"مدرّس العربية والقرآن"},...instructors.filter((t:any)=>t.id!=="i1")];
+  const roomCard=(t:any,heading:string)=>{const room=teacherRoom(t);const title=`غرفة ${t.name} الدائمة`;
+   return <div className="card" key={t.id} style={{border:"2.5px solid var(--amber)",background:"linear-gradient(135deg,#fff8ef,#fde8d7)"}}>
+   <span className="badge amber">متاحة دائمًا · 24/7</span>
+   <h3 style={{marginTop:10}}><Ico n="video"/> {heading}</h3>
+   <p className="mut">{t.name} · {t.title} — غرفة ثابتة خاصة بهذا المعلم برابط واحد لا يتغير ولا ينتهي، شغالة على طول في أي وقت.</p>
+   <p dir="ltr" style={{fontSize:13.5,textAlign:"right",wordBreak:"break-all"}}>{typeof window!=="undefined"?window.location.origin:""}{meetingPath(room)}</p>
+   <span className="row" style={{gap:8,flexWrap:"wrap"}}>
+    <button className="btn amber" onClick={()=>joinRoom(room,title)}><Ico n="video"/> {role==="instructor"?"بدء الحصة في غرفتي":role==="admin"?"دخول/مراقبة":"انضم لغرفة المعلم"}</button>
+    <button className="btn ghost" onClick={()=>copyLink(room)}>نسخ رابط الغرفة</button>
+   </span></div>;};
+  if(role==="instructor")return <div style={{marginBottom:18}}>{roomCard(state.user,"غرفتي الدائمة")}</div>;
+  return <><h3 style={{margin:"6px 0 12px"}}>{role==="admin"?"غرف المعلمين الدائمة":"غرف معلميك الدائمة"}</h3>
+  <p className="mut">لكل معلم غرفته الخاصة المختلفة عن غيره، برابط ثابت شغال على طول — اختر معلمك وادخل غرفته مباشرة.</p>
+  <div className="grid g2" style={{marginBottom:18}}>{teachers.map((t:any)=>roomCard(t,`غرفة ${t.name}`))}</div></>;})()}
  {role!=="student"
  ?<div className="card" style={{marginBottom:18}}><h3>إنشاء غرفة اجتماع جديدة</h3>
   <p className="mut">اكتب عنوان الحصة وأنشئ غرفة خاصة بها، ثم شارك رابط الدعوة مع طلابك لينضموا مباشرة.</p>
@@ -569,9 +584,9 @@ function Section({sec:rawSec,role,store,flash,setSec}:any){
  <div className="grid g2">{seedLive.map(l=><div className="card row" key={l.id}><span className="ala-stat-ico" style={{background:"#fde8d7",color:"#b85c28"}}><Ico n="video" size={24}/></span>
  <span className="grow"><h3>{l.title}</h3><p className="mut">{l.instructor} · {l.when} · {l.joined}/{l.seats}</p></span>
  <span className="row" style={{gap:8,flexWrap:"wrap"}}>
- <button className="btn small" onClick={()=>joinRoom(`live-${l.id}`,l.title)}>
+ <button className="btn small" onClick={()=>joinRoom(teacherRoom({id:(l as any).instructorId,name:l.instructor}),l.title)}>
  {role==="student"?"انضم الآن":role==="admin"?"دخول/مراقبة":"بدء الحصة"}</button>
- {role!=="student"&&<button className="btn ghost small" onClick={()=>copyLink(`live-${l.id}`,l.title)}>نسخ الرابط</button>}
+ {role!=="student"&&<button className="btn ghost small" onClick={()=>copyLink(teacherRoom({id:(l as any).instructorId,name:l.instructor}))}>نسخ الرابط</button>}
  </span></div>)}</div>
  {role!=="student"&&<AddForm title="جدولة حصة جديدة" fields={["عنوان الحصة","التاريخ والوقت","عدد المقاعد"]} onAdd={()=>flash("تمت جدولة الحصة — أنشئ غرفتها من الأعلى عند موعدها")}/>}</>;}
  if(sec==="reviews")return <><h1> التقييمات</h1>

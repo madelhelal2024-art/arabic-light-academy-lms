@@ -128,12 +128,12 @@ export const seedBooks = [
  {id:"b6",title:"إعراب جزء عمّ",titleEn:"I'rab of Juz Amma",author:"أ. عمر فاروق",price:160,currency:"EGP",emoji:"📓",cat:"نحو",pages:240,desc:"إعراب مفصل لآيات جزء عمّ مع شرح المفردات والفوائد النحوية."},
 ];
 export const seedLive = [
- {id:"l1",title:"حلقة تصحيح تلاوة — سورة الكهف",instructor:"Arabic Light Academy",when:"السبت 7:00 مساءً بتوقيت القاهرة",seats:40,joined:32,emoji:"🎧",price:0,currency:"USD",level:"كل المستويات"},
- {id:"l2",title:"محادثة عربية حرة للمبتدئين",instructor:"Arabic Light Academy",when:"الأحد 6:00 مساءً بتوقيت القاهرة",seats:25,joined:18,emoji:"💬",price:0,currency:"USD",level:"مبتدئ"},
- {id:"l3",title:"درس تجريبي: أساسيات التجويد",instructor:"د. سارة الأحمدي",when:"الثلاثاء 8:00 مساءً بتوقيت القاهرة",seats:60,joined:41,emoji:"🎙️",price:0,currency:"USD",level:"مبتدئ"},
- {id:"l4",title:"قصة وحرف للأطفال",instructor:"أ. خديجة نور",when:"الخميس 5:00 مساءً بتوقيت القاهرة",seats:30,joined:27,emoji:"⭐",price:5,currency:"USD",level:"أطفال"},
- {id:"l5",title:"حفظ ومراجعة: جزء عمّ",instructor:"Arabic Light Academy",when:"الجمعة 4:00 عصرًا بتوقيت القاهرة",seats:35,joined:22,emoji:"🕋",price:5,currency:"USD",level:"كل المستويات"},
- {id:"l6",title:"أسئلة وأجوبة في الدراسات الإسلامية",instructor:"Arabic Light Academy",when:"الأربعاء 7:30 مساءً بتوقيت القاهرة",seats:50,joined:29,emoji:"🌙",price:0,currency:"USD",level:"كل المستويات"},
+ {id:"l1",title:"حلقة تصحيح تلاوة — سورة الكهف",instructor:"د. سارة الأحمدي",instructorId:"i2",when:"السبت 7:00 مساءً بتوقيت القاهرة",seats:40,joined:32,emoji:"🎧",price:0,currency:"USD",level:"كل المستويات"},
+ {id:"l2",title:"محادثة عربية حرة للمبتدئين",instructor:"أ. عمر فاروق",instructorId:"i3",when:"الأحد 6:00 مساءً بتوقيت القاهرة",seats:25,joined:18,emoji:"💬",price:0,currency:"USD",level:"مبتدئ"},
+ {id:"l3",title:"درس تجريبي: أساسيات التجويد",instructor:"د. سارة الأحمدي",instructorId:"i2",when:"الثلاثاء 8:00 مساءً بتوقيت القاهرة",seats:60,joined:41,emoji:"🎙️",price:0,currency:"USD",level:"مبتدئ"},
+ {id:"l4",title:"قصة وحرف للأطفال",instructor:"أ. خديجة نور",instructorId:"i4",when:"الخميس 5:00 مساءً بتوقيت القاهرة",seats:30,joined:27,emoji:"⭐",price:5,currency:"USD",level:"أطفال"},
+ {id:"l5",title:"حفظ ومراجعة: جزء عمّ",instructor:"أ. محمد الهلال",instructorId:"u-inst",when:"الجمعة 4:00 عصرًا بتوقيت القاهرة",seats:35,joined:22,emoji:"🕋",price:5,currency:"USD",level:"كل المستويات"},
+ {id:"l6",title:"أسئلة وأجوبة في الدراسات الإسلامية",instructor:"أ. عمر فاروق",instructorId:"i3",when:"الأربعاء 7:30 مساءً بتوقيت القاهرة",seats:50,joined:29,emoji:"🌙",price:0,currency:"USD",level:"كل المستويات"},
 ];
 // Subscription plans. Small Group is 160/month with a 1-day free trial;
 // monthly and yearly billing are both available (yearly = two months free).

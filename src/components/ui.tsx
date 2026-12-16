@@ -42,6 +42,11 @@ const P: Record<string, React.ReactNode> = {
   chevup: <path d="m6 15 6-6 6 6" />,
   logout: <><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3" /><path d="m16 17 5-5-5-5M21 12H9" /></>,
   home: <><path d="m3 10.5 9-7.5 9 7.5" /><path d="M5 9.5V21h14V9.5" /></>,
+  mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></>,
+  video: <><rect x="3" y="6.5" width="12.5" height="11" rx="2.5" /><path d="m15.5 10.5 5.5-3.5v10l-5.5-3.5" /></>,
+  share: <><rect x="3" y="4.5" width="18" height="12" rx="2" /><path d="M12 13.5V8m0 0-2.5 2.5M12 8l2.5 2.5M9 20.5h6" /></>,
+  chat: <path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12Z" />,
+  hand: <path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6a1.5 1.5 0 0 1 3 0v7m0-4.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1c-2.8 0-4.4-1.2-6-3.6L4.2 14c-.5-.8-.3-1.8.5-2.2.7-.4 1.6-.1 2 .6L8 14" />,
 };
 export function Icon({ name, size }: { name: string; size?: number }) {
   return (
