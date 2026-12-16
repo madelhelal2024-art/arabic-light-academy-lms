@@ -30,7 +30,7 @@ function LockIcon() {
 }
 
 export default function Register() {
-  const { register } = useStore();
+  const { register,supabaseEnabled } = useStore();
   const router = useRouter();
   const [f, setF] = useState({ name: "", email: "", phone: "", pw: "", pw2: "" });
   const [err, setErr] = useState("");
@@ -44,7 +44,7 @@ export default function Register() {
     const r = await register(f.name.trim(), f.email.trim(), f.pw, "student");
     setBusy(false);
     if (r) { setErr("تعذر إنشاء الحساب، قد يكون البريد مسجلًا من قبل. جرّب تسجيل الدخول أو استخدم بريدًا آخر."); return; }
-    router.push("/dashboard/student");
+    if(supabaseEnabled){setErr("تحقق من بريدك ثم سجّل الدخول.");return;} router.push("/dashboard/student");
   };
 
   return (

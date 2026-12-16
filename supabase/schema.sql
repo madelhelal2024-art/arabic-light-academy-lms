@@ -128,13 +128,13 @@ create table public.bundles(
 create table public.site_settings(
   key text primary key, value jsonb not null);
 
--- profile auto-create on signup (role from user metadata, default student)
+-- profile auto-create on signup (student only)
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles(id,full_name,email,role)
   values(new.id, coalesce(new.raw_user_meta_data->>'full_name',''),
-         new.email, coalesce(new.raw_user_meta_data->>'role','student'))
+         new.email, 'student')
   on conflict (id) do nothing;
   return new;
 end $$;

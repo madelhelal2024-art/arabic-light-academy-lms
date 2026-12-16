@@ -1,0 +1,81 @@
+.studio {
+  max-width: 1080px;
+  margin: auto;
+  padding: 4vw;
+  color: #4a2a18;
+}
+.studio nav {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 20px 0;
+  gap: 6px;
+}
+.studio button {
+  border: 0;
+  background: #4a2a18;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font: inherit;
+  margin: 3px;
+}
+.studio button[aria-pressed="true"],
+.studio button:hover {
+  background: #a94b08;
+}
+.studio button:disabled {
+  opacity: 0.5;
+}
+.studio form,
+.studio article,
+.studio fieldset {
+  padding: 22px;
+  border: 1px solid #ecdac6;
+  background: white;
+  border-radius: 18px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.studio form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.studio h3 {
+  grid-column: 1/-1;
+}
+.studio label {
+  display: block;
+  font-weight: 600;
+  min-width: 0;
+}
+.studio input:not([type="radio"]),
+.studio select,
+.studio textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  border: 1px solid #dac6b1;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fffaf4;
+}
+.studio video,
+.studio audio {
+  display: block;
+  max-width: 100%;
+}
+.studio [role="status"]:not(:empty) {
+  position: sticky;
+  top: 5px;
+  background: #fff0da;
+  padding: 12px;
+  z-index: 2;
+}
+@media print {
+  .studio :is(button, nav, a, [role="status"]) {
+    display: none;
+  }
+}

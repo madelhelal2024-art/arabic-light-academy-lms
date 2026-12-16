@@ -179,6 +179,7 @@ export default function Dashboard(){
  return <div className={"dash"+(collapsed?" ala-collapsed":"")} style={{gridTemplateColumns:collapsed?"78px 1fr":"270px 1fr"}}>
  <style>{ALA_STYLE}</style>
  <aside className="side">
+ <Link href="/studio" style={{display:"block",padding:16,background:"#FDF6EC",color:"#4A2A18",fontWeight:800}}>إدارة الدورات والتعلّم ←</Link>
  <div className="row" style={{padding:"2px 6px 12px",flexWrap:"nowrap"}}>
  <span style={{width:42,height:42,borderRadius:12,background:"linear-gradient(135deg,#e07b39,#b85c28)",display:"grid",placeItems:"center",color:"#fff",flexShrink:0}}><Ico n="lib" size={24}/></span>
  <span className="ala-side-label"><b style={{fontFamily:"Cairo"}}>Arabic Light Academy</b>

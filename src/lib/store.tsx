@@ -39,7 +39,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
       update(s=>({...s,user:{...(demoUsers as any)[role],email}})); return null;
     },
     register: async (name:string,email:string,password:string,role:string)=>{
-      if(supabase){ const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,role}}}); if(error) return error.message; }
+      if(supabase){ const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}}); if(error) return error.message; return null; }
       notifyAdmin(role==="instructor"?"instructor_application":"registration",role==="instructor"?"طلب انضمام محاضر جديد":"تسجيل طالب جديد",`${name} — ${email} (${role})`,state.settings.notificationEmail);update(s=>({...s,user:{id:"u"+Date.now(),name,email,role,emoji:"🎓"},users:[...s.users,{id:"u"+Date.now(),name,email,role,emoji:"🎓",status:"نشط"}]})); return null;
     },
     logout: async ()=>{ if(supabase) await supabase.auth.signOut(); update(s=>({...s,user:null})); },
