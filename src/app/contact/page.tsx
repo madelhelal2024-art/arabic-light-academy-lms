@@ -16,8 +16,9 @@ export default function Contact() {
 
   const cards: [string, string, React.ReactNode][] = [
     ["mail", "البريد الإلكتروني",
-      <a href={`mailto:${ADMIN_EMAIL}`} dir="ltr" className="email-nowrap" style={{ color: ORANGE, fontWeight: 800 }}>{ADMIN_EMAIL}</a>],
-    ["phone", "واتساب", "راسلنا عبر واتساب لحجز الدرس التجريبي المجاني والاستفسار عن المواعيد والأسعار."],
+      <a href="mailto:info@arabiclightacademy.com" dir="ltr" className="email-nowrap" style={{ color: ORANGE, fontWeight: 800 }}>info@arabiclightacademy.com</a>],
+    ["phone", "الهاتف", <a href="tel:+20212345678" dir="ltr" style={{ color: ORANGE, fontWeight: 800 }}>+20 2 1234 5678</a>],
+    ["phone", "واتساب", <a href="https://wa.me/201098171277" target="_blank" rel="noreferrer" dir="ltr" style={{ color: ORANGE, fontWeight: 800 }}>+201098171277</a>],
     ["clock", "ساعات العمل", "يوميًا من 9 صباحًا إلى 9 مساءً بتوقيت القاهرة."],
     ["globe", "التعليم عن بُعد", "حصص مباشرة عبر الإنترنت لجميع دول العالم وكل المناطق الزمنية."],
   ];
@@ -29,7 +30,7 @@ export default function Contact() {
           <h1>تواصل معنا</h1>
           <div className="hero-rule" />
           <p>
-            استفسار عن دورة أو حصة تجريبية أو طرق الدفع؟ راسلنا وسنرد عليك
+            استفسار عن دورة أو حصة تجريبية؟ راسلنا وسنرد عليك
             خلال يوم عمل واحد بإذن الله.
           </p>
         </div>
@@ -57,7 +58,7 @@ export default function Contact() {
                 </div>
                 <h2 style={{ color: BROWN, fontSize: 28, margin: "0 0 8px" }}>وصلتنا رسالتك</h2>
                 <p className="mut" style={{ lineHeight: 2, margin: 0 }}>
-                  شكرًا لتواصلك مع أكاديمية أرابيك لايت، سنرد عليك قريبًا بإذن الله
+                  شكرًا لتواصلك مع Arabic Light Academy، سنرد عليك قريبًا بإذن الله
                   على بريدك الإلكتروني.
                 </p>
                 <button className="btn ghost" style={{ marginTop: 20, padding: "11px 26px" }} onClick={() => setSent(false)}>
@@ -123,12 +124,13 @@ export default function Contact() {
               <li>الحصص المباشرة تبدأ من 6 دولارات للساعة</li>
               <li>الدورات الكاملة 240 دولارًا مع شهادة إتمام</li>
               <li>مواعيد مرنة لكل المناطق الزمنية</li>
-              <li>الدفع بالبطاقة وPayPal والتحويل البنكي، وفودافون كاش وفوري وأورانج كاش داخل مصر</li>
             </ul>
             <div style={{ borderTop: "1px solid #F0E4D2", marginTop: 18, paddingTop: 16 }}>
               <p className="mut" style={{ margin: 0, lineHeight: 1.95 }}>
-                بريد الإدارة:{" "}
-                <a href={`mailto:${ADMIN_EMAIL}`} dir="ltr" className="email-nowrap" style={{ color: ORANGE, fontWeight: 800 }}>{ADMIN_EMAIL}</a>
+                البريد الإلكتروني:{" "}
+                <a href="mailto:info@arabiclightacademy.com" dir="ltr" className="email-nowrap" style={{ color: ORANGE, fontWeight: 800 }}>info@arabiclightacademy.com</a>
+                <br />الهاتف: <a href="tel:+20212345678" dir="ltr" style={{ color: ORANGE, fontWeight: 800 }}>+20 2 1234 5678</a>
+                <br />واتساب: <a href="https://wa.me/201098171277" target="_blank" rel="noreferrer" dir="ltr" style={{ color: ORANGE, fontWeight: 800 }}>+201098171277</a>
               </p>
               <p className="mut" style={{ margin: "6px 0 0", lineHeight: 1.95 }}>
                 ساعات العمل: يوميًا من 9 صباحًا إلى 9 مساءً بتوقيت القاهرة.

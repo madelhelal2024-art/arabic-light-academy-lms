@@ -93,10 +93,7 @@ export default function Home() {
             <p style={{ fontSize: 18, lineHeight: 1.9, color: "#F3E2C7", margin: 0, maxWidth: 520 }}>
               ابدأ رحلتك مع العربية والقرآن من المستوى الصحيح
             </p>
-            <div style={{
-              display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 12,
-              marginTop: 26,
-            }}>
+            <div className="hero-btns" style={{ marginTop: 26 }}>
               <Link href="/courses" className="btn amber"
                 style={{ background: ORANGE, borderColor: ORANGE, fontSize: 16, padding: "13px 24px" }}>
                 استكشف الدورات
@@ -130,7 +127,7 @@ export default function Home() {
       {/* ===== 2) من نحن ===== */}
       <section className="block" style={{ background: "#fff" }}>
         <div className="wrap" style={{ display: "flex", gap: 44, alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 420px", minWidth: 280 }}>
+          <div style={{ flex: "1 1 420px", minWidth: 280, order: 1 }}>
             <h2 style={{ fontSize: "clamp(26px,3.4vw,32px)", color: BROWN_D, margin: "0 0 12px" }}>من نحن</h2>
             <p className="mut" style={{ fontSize: 16.5, lineHeight: 2, margin: "0 0 12px" }}>
               أكاديمية أونلاين متخصصة في تعليم اللغة العربية والقرآن الكريم والتجويد
@@ -145,7 +142,7 @@ export default function Home() {
               تعرّف علينا أكثر ←
             </Link>
           </div>
-          <div style={{ flex: "1 1 380px", minWidth: 280 }}>
+          <div style={{ flex: "1 1 380px", minWidth: 280, order: 2 }}>
             <img
               src={img("student")}
               alt="طلاب يتعلمون العربية عبر الإنترنت"

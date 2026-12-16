@@ -53,7 +53,6 @@ export default function Register() {
         <div style={{ background: `linear-gradient(135deg, ${BROWN}, ${BROWN2})`, padding: "30px 24px 24px", textAlign: "center" }}>
           <div style={{ display: "grid", placeItems: "center" }}><LogoMark size={76} /></div>
           <div style={{ color: "#fff", fontWeight: 900, fontSize: 20, marginTop: 8 }}>Arabic Light Academy</div>
-          <div style={{ color: "#F2C894", fontWeight: 700, fontSize: 13.5 }}>أكاديمية أرابيك لايت</div>
         </div>
 
         <div style={{ padding: "28px 34px 34px" }}>
@@ -114,13 +113,14 @@ export default function Register() {
 
           <div className="row" style={{ gap: 12, margin: "22px 0 16px" }}>
             <span style={{ flex: 1, height: 1, background: "#EFE3D0" }} />
-            <span className="mut" style={{ fontSize: 13.5, fontWeight: 700 }}>أو</span>
+            <span className="mut" style={{ fontSize: 13.5, fontWeight: 700 }}>أو تابع باستخدام</span>
             <span style={{ flex: 1, height: 1, background: "#EFE3D0" }} />
           </div>
           <GoogleButton />
           <div className="row" style={{ justifyContent: "center", gap: 8, marginTop: 18 }}>
-            <span className="badge">تشفير SSL آمن</span>
-            <span className="badge amber">25,000+ طالب</span>
+            <span className="badge">دخول آمن</span>
+            <span className="badge">شهادات معتمدة</span>
+            <span className="badge amber">+12,000 طالب</span>
           </div>
 
           <p className="mut" style={{ textAlign: "center", margin: "18px 0 0" }}>

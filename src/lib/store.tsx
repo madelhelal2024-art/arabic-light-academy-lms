@@ -18,14 +18,14 @@ const initial = () => ({
   messages: [{id:"m1",from:"د. سارة الأحمدي",text:"أحسنت في حلقة التلاوة الأخيرة، ركّز على مخارج الحروف الحلقية.",read:false}],
   assignments: [{id:"as1",title:"إعراب آيات من سورة الفاتحة",course:"العربية القرآنية من الصفر",due:"2026-12-20",points:20,status:"نشط"}],
   submissions: [] as any[], certificates: [{id:"cert1",course:"حفظ جزء عمّ بالتجويد",date:"2026-11-28",code:"ALA-2026-001"}],
-  settings: {siteName:"أكاديمية أرابيك لايت",tagline:"تعلّم العربية والقرآن بنور",primary:"#0f766e",accent:"#f59e0b",currency:"ج.م",notificationEmail:ADMIN_EMAIL},
+  settings: {siteName:"Arabic Light Academy",tagline:"تعلّم العربية والقرآن بنور",primary:"#0f766e",accent:"#f59e0b",currency:"ج.م",notificationEmail:ADMIN_EMAIL},
   dark:false,
 });
 export function StoreProvider({children}:{children:React.ReactNode}){
   const [state,setState]=useState<any>(initial);
   const [ready,setReady]=useState(false);
-  useEffect(()=>{ try{ const s=localStorage.getItem("ala-v2"); if(s){ const p=JSON.parse(s); const base=initial(); const courses=(p.courses||base.courses).map((c:any)=>{ const seed=base.courses.find((x:any)=>x.id===c.id); return seed?{...c,status:seed.status,img:seed.img,titleEn:seed.titleEn,durationLabel:seed.durationLabel,lessonsCount:seed.lessonsCount}:c; }); setState({...base,...p,courses}); } }catch{} setReady(true); },[]);
-  useEffect(()=>{ if(ready) try{ localStorage.setItem("ala-v2",JSON.stringify(state)); }catch{} },[state,ready]);
+  useEffect(()=>{ try{ const s=localStorage.getItem("ala-v3"); if(s){ const p=JSON.parse(s); const base=initial(); const courses=(p.courses||base.courses).map((c:any)=>{ const seed=base.courses.find((x:any)=>x.id===c.id); return seed?{...c,status:seed.status,img:seed.img,titleEn:seed.titleEn,durationLabel:seed.durationLabel,lessonsCount:seed.lessonsCount}:c; }); setState({...base,...p,courses}); } }catch{} setReady(true); },[]);
+  useEffect(()=>{ if(ready) try{ localStorage.setItem("ala-v3",JSON.stringify(state)); }catch{} },[state,ready]);
   useEffect(()=>{ document.documentElement.dataset.theme = state.dark?"dark":"light"; },[state.dark]);
   const update=(fn:(s:any)=>any)=>setState((s:any)=>fn({...s}));
   const api={

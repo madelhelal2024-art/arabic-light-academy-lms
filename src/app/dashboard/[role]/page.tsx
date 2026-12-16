@@ -180,7 +180,7 @@ export default function Dashboard(){
  <aside className="side">
  <div className="row" style={{padding:"2px 6px 12px",flexWrap:"nowrap"}}>
  <span style={{width:42,height:42,borderRadius:12,background:"linear-gradient(135deg,#e07b39,#b85c28)",display:"grid",placeItems:"center",color:"#fff",flexShrink:0}}><Ico n="lib" size={24}/></span>
- <span className="ala-side-label"><b style={{fontFamily:"Cairo"}}>أكاديمية أرابيك لايت</b>
+ <span className="ala-side-label"><b style={{fontFamily:"Cairo"}}>Arabic Light Academy</b>
  <span className="mut" style={{display:"block",fontSize:11.5}}>Arabic Light Academy</span></span>
  </div>
  {!collapsed&&<div className="ala-search" style={{maxWidth:"none",margin:"2px 0 8px"}}>
@@ -523,7 +523,7 @@ function Section({sec:rawSec,role,store,flash,setSec}:any){
  if(sec==="certificates")return <><h1> الشهادات{role==="admin"?" وقوالبها":""}</h1>
  {role==="student"
  ?(state.certificates.length?<div className="grid g2">{state.certificates.map((c:any)=><div className="card" style={{textAlign:"center",border:"2.5px solid var(--amber)"}} key={c.id}>
- <span className="ala-stat-ico" style={{background:"#f7ead9",color:"#b85c28",width:72,height:72,borderRadius:"50%",margin:"0 auto"}}><Ico n="cert" size={36}/></span><h3>شهادة إتمام</h3><p>تشهد أكاديمية أرابيك لايت بأن <b>{state.user.name}</b><br/>أتمّ دورة <b>{c.course}</b></p>
+ <span className="ala-stat-ico" style={{background:"#f7ead9",color:"#b85c28",width:72,height:72,borderRadius:"50%",margin:"0 auto"}}><Ico n="cert" size={36}/></span><h3>شهادة إتمام</h3><p>تشهد Arabic Light Academy بأن <b>{state.user.name}</b><br/>أتمّ دورة <b>{c.course}</b></p>
  <p className="mut">{c.date} · رقم التحقق {c.code}</p>
  <button className="btn small" onClick={()=>flash("جارٍ تجهيز ملف الشهادة (تجريبي)")}>تحميل PDF</button></div>)}</div>
  :<Empty icon="cert" title="لا توجد شهادات بعد" text="أكمل دورة واجتز اختبارها النهائي لتحصل على أول شهادة إتمام." cta="دوراتي" onCta={()=>setSec("mycourses")}/>)

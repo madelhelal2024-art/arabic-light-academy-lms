@@ -25,7 +25,6 @@ export default function Forgot() {
         <div style={{ background: `linear-gradient(135deg, ${BROWN}, ${BROWN2})`, padding: "30px 24px 24px", textAlign: "center" }}>
           <div style={{ display: "grid", placeItems: "center" }}><LogoMark size={76} /></div>
           <div style={{ color: "#fff", fontWeight: 900, fontSize: 20, marginTop: 8 }}>Arabic Light Academy</div>
-          <div style={{ color: "#F2C894", fontWeight: 700, fontSize: 13.5 }}>أكاديمية أرابيك لايت</div>
         </div>
 
         <div style={{ padding: "28px 34px 34px" }}>

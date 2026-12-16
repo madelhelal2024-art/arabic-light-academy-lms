@@ -12,7 +12,7 @@ export default function Testimonials() {
           <h1 style={{ color: "#fff", fontSize: 36, margin: "0 0 8px" }}>آراء العملاء</h1>
           <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, margin: "0 auto 14px" }} />
           <p style={{ margin: 0, lineHeight: 2, fontSize: 17, color: "#F2DFC8" }}>
-            ماذا يقول طلابنا وأولياء الأمور عن تجربتهم مع أكاديمية أرابيك لايت
+            ماذا يقول طلابنا وأولياء الأمور عن تجربتهم مع Arabic Light Academy
             في العربية والتجويد وحفظ القرآن الكريم؟
           </p>
         </div>

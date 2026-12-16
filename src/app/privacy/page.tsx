@@ -42,7 +42,7 @@ export default function Privacy() {
           <h1 style={{ color: BROWN, fontSize: 36, margin: "0 0 8px" }}>سياسة الخصوصية</h1>
           <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, margin: "0 auto 14px" }} />
           <p className="mut" style={{ margin: 0, lineHeight: 2, fontSize: 16.5 }}>
-            خصوصيتك أمانة عندنا. توضح هذه السياسة كيف تجمع أكاديمية أرابيك لايت
+            خصوصيتك أمانة عندنا. توضح هذه السياسة كيف تجمع Arabic Light Academy
             بياناتك وتستخدمها وتحميها.
           </p>
         </div>

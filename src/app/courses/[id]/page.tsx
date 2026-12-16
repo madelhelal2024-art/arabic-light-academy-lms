@@ -62,13 +62,22 @@ export default function CourseDetail() {
         background: `linear-gradient(135deg, ${BROWN_D} 0%, ${BROWN} 100%)`,
         color: "#fff", padding: "48px 0",
       }}>
+        <div className="wrap">
+          <nav aria-label="مسار التنقل" style={{ fontSize: 14, fontWeight: 700, color: "#F3E2C7", marginBottom: 20 }}>
+            <Link href="/" style={{ color: "#F3E2C7" }}>الرئيسية</Link>
+            {" ← "}
+            <Link href="/courses" style={{ color: "#F3E2C7" }}>الدورات</Link>
+            {" ← "}
+            <span dir="ltr" style={{ color: "#fff" }}>{c.titleEn || c.title}</span>
+          </nav>
+        </div>
         <div className="wrap" style={{ display: "flex", gap: 40, alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ flex: "0 1 400px", minWidth: 280 }}>
+          <div style={{ flex: "0 1 360px", minWidth: 260 }}>
             <img
               src={c.img || FALLBACK_IMG}
               alt={c.titleEn || c.title}
               style={{
-                width: "100%", height: 280, objectFit: "cover", display: "block",
+                width: "100%", height: 230, objectFit: "cover", display: "block",
                 borderRadius: 20, border: "5px solid rgba(255,255,255,.16)",
                 boxShadow: "0 20px 44px rgba(0,0,0,.32)",
               }}
@@ -129,6 +138,12 @@ export default function CourseDetail() {
                 <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="globe" size={17} /></span>
                 العربية / English
               </span>
+              {c.rating && (
+                <span className="row" style={{ gap: 7 }}>
+                  <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="star" size={17} /></span>
+                  <span dir="ltr">{Number(c.rating).toFixed(1)}</span>
+                </span>
+              )}
             </div>
             <div className="row" style={{ gap: 22 }}>
               <span dir="ltr" style={{ fontSize: 32, fontWeight: 900, color: "#fff" }}>

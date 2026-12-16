@@ -25,7 +25,7 @@ export default function Gallery() {
           <div className="hero-rule" />
           <p>
             لمحات من أجواء تعلّم العربية والقرآن الكريم والتجويد في
-            أكاديمية أرابيك لايت، للكبار والأطفال حول العالم.
+            Arabic Light Academy، للكبار والأطفال حول العالم.
           </p>
         </div>
       </section>

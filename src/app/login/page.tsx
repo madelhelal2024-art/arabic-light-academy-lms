@@ -59,7 +59,6 @@ export default function Login() {
         <div style={{ background: `linear-gradient(135deg, ${BROWN}, ${BROWN2})`, padding: "30px 24px 24px", textAlign: "center" }}>
           <div style={{ display: "grid", placeItems: "center" }}><LogoMark size={76} /></div>
           <div style={{ color: "#fff", fontWeight: 900, fontSize: 20, marginTop: 8 }}>Arabic Light Academy</div>
-          <div style={{ color: "#F2C894", fontWeight: 700, fontSize: 13.5 }}>أكاديمية أرابيك لايت</div>
         </div>
 
         <div style={{ padding: "28px 34px 34px" }}>
@@ -101,19 +100,20 @@ export default function Login() {
               style={{ width: "100%", marginTop: 16, padding: "14px 18px", border: 0, borderRadius: 12, cursor: "pointer",
                 background: `linear-gradient(135deg, ${ORANGE}, #D35400)`, color: "#fff",
                 fontFamily: "inherit", fontWeight: 900, fontSize: 17, boxShadow: "0 10px 24px rgba(230,126,34,.35)" }}>
-              {busy ? "جارٍ تسجيل الدخول…" : "دخول"}
+              {busy ? "جارٍ تسجيل الدخول…" : "تسجيل الدخول"}
             </button>
           </form>
 
           <div className="row" style={{ gap: 12, margin: "22px 0 16px" }}>
             <span style={{ flex: 1, height: 1, background: "#EFE3D0" }} />
-            <span className="mut" style={{ fontSize: 13.5, fontWeight: 700 }}>أو</span>
+            <span className="mut" style={{ fontSize: 13.5, fontWeight: 700 }}>أو تابع باستخدام</span>
             <span style={{ flex: 1, height: 1, background: "#EFE3D0" }} />
           </div>
           <GoogleButton />
           <div className="row" style={{ justifyContent: "center", gap: 8, marginTop: 18 }}>
-            <span className="badge">تشفير SSL آمن</span>
-            <span className="badge amber">25,000+ طالب</span>
+            <span className="badge">دخول آمن</span>
+            <span className="badge">شهادات معتمدة</span>
+            <span className="badge amber">+12,000 طالب</span>
           </div>
 
           <p className="mut" style={{ textAlign: "center", margin: "20px 0 0" }}>

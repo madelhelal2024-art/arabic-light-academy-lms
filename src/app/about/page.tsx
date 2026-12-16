@@ -33,7 +33,7 @@ export default function About() {
             <h1 style={{ color: "#fff", fontSize: 40, margin: "12px 0 8px" }}>من نحن</h1>
             <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, marginBottom: 16 }} />
             <p style={{ lineHeight: 2.05, fontSize: 17, margin: 0, color: "#F3E2C7" }}>
-              أكاديمية أرابيك لايت منصة متخصصة في تعليم اللغة العربية والقرآن الكريم
+              Arabic Light Academy منصة متخصصة في تعليم اللغة العربية والقرآن الكريم
               والتجويد والدراسات الإسلامية للكبار والأطفال، داخل الوطن العربي وخارجه،
               بحصص مباشرة عبر الإنترنت مع مدرسين ومدرسات متخصصين ومجازين.
             </p>
@@ -58,7 +58,7 @@ export default function About() {
       {/* stats */}
       <div className="wrap" style={{ padding: "40px 20px 0" }}>
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", textAlign: "center" }}>
-          {[["25,000+", "طالب وطالبة"], ["40+", "دولة حول العالم"], ["50+", "مدرّس ومدرّسة مجازون"], ["4.9", "متوسط تقييم الطلاب"]].map(([n, l]) => (
+          {[["500+", "طالب"], ["4+", "دول"], ["50+", "دورة"], ["30+", "مدرّسًا"]].map(([n, l]) => (
             <div className="card" key={l} style={{ padding: "26px 18px" }}>
               <div dir="ltr" style={{ fontSize: 36, fontWeight: 900, color: ORANGE, lineHeight: 1.2 }}>{n}</div>
               <div style={{ color: BROWN, fontWeight: 800, marginTop: 4 }}>{l}</div>
@@ -72,7 +72,6 @@ export default function About() {
         <div className="card" style={{ textAlign: "center", padding: "52px 24px 44px", borderRadius: 20 }}>
           <div style={{ display: "grid", placeItems: "center" }}><LogoMark size={170} /></div>
           <div style={{ color: BROWN, fontWeight: 900, fontSize: 24, marginTop: 16 }}>Arabic Light Academy</div>
-          <div style={{ color: ORANGE, fontWeight: 800, fontSize: 15.5, marginTop: 2 }}>أكاديمية أرابيك لايت</div>
           <p className="mut" style={{ maxWidth: 640, margin: "14px auto 0", lineHeight: 2 }}>
             نور العربية والقرآن يصل إليك أينما كنت: تعليم متقن، ومتابعة شخصية،
             وخطوات واضحة من أول حرف حتى الطلاقة والإتقان بإذن الله.
@@ -95,6 +94,28 @@ export default function About() {
                 </div>
                 <h3 style={{ color: BROWN, fontSize: 20, margin: "0 0 6px" }}>{title}</h3>
                 <p className="mut" style={{ lineHeight: 1.95, margin: 0 }}>{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
+      {/* steps */}
+      <section style={{ padding: "44px 0 8px" }}>
+        <div className="wrap">
+          <div style={{ textAlign: "center", marginBottom: 28 }}>
+            <h2 style={{ color: BROWN, fontSize: 32, margin: "0 0 6px" }}>ابدأ التعلّم</h2>
+            <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, margin: "0 auto" }} />
+          </div>
+          <div className="grid g3">
+            {[["01", "حدّد مستواك", "احجز اختبار تحديد مستوى مجاني لنتعرف على مستواك الحالي في العربية أو التلاوة."],
+              ["02", "اختر برنامجك", "نرشح لك الدورة أو خطة الحصص المباشرة المناسبة لمستواك وهدفك ووقتك."],
+              ["03", "ابدأ التعلّم", "ابدأ حصصك ودروسك مع مدرّس متخصص ومتابعة مستمرة حتى الإتقان."]].map(([n, t, d]) => (
+              <div className="card" key={n} style={{ padding: "26px 24px", borderRadius: 18 }}>
+                <div dir="ltr" style={{ textAlign: "right", fontSize: 34, fontWeight: 900, color: ORANGE, lineHeight: 1.1, marginBottom: 10 }}>{n}</div>
+                <h3 style={{ color: BROWN, fontSize: 19, margin: "0 0 8px" }}>{t}</h3>
+                <p className="mut" style={{ lineHeight: 1.9, margin: 0 }}>{d}</p>
               </div>
             ))}
           </div>
