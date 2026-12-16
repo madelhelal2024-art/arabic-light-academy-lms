@@ -41,7 +41,9 @@ export default function Login() {
 
   // Route to the dashboard matching the signed-in user's role.
   useEffect(() => {
-    if (submitted && state.user) router.push(`/dashboard/${state.user.role}`);
+    if (!submitted || !state.user) return;
+    const next = new URLSearchParams(window.location.search).get("next");
+    router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : `/dashboard/${state.user.role}`);
   }, [submitted, state.user, router]);
 
   const submit = async (e: React.FormEvent) => {
@@ -49,6 +51,7 @@ export default function Login() {
     setErr(""); setBusy(true);
     const r = await loginEmail(email.trim(), pw);
     setBusy(false);
+    if (r === "EMAIL_NOT_CONFIRMED") { setErr("لم يتم تأكيد بريدك بعد. افتح رسالة التأكيد التي أرسلناها لك ثم حاول مرة أخرى."); return; }
     if (r) { setErr("تعذر تسجيل الدخول، تحقق من البريد الإلكتروني وكلمة المرور وحاول مرة أخرى."); return; }
     setSubmitted(true);
   };

@@ -98,7 +98,7 @@ export default function Home() {
                 style={{ background: ORANGE, borderColor: ORANGE, fontSize: 16, padding: "13px 24px" }}>
                 استكشف الدورات
               </Link>
-              <Link href="/contact" className="btn ghost"
+              <Link href="/book" className="btn ghost"
                 style={{
                   background: "transparent", color: "#fff",
                   borderColor: "rgba(255,255,255,.65)", fontSize: 16, padding: "13px 24px",

@@ -40,7 +40,7 @@ export default function Faq() {
           </p>
           <div className="row" style={{ justifyContent: "center", marginTop: 18 }}>
             <Link href="/contact" className="btn amber" style={{ padding: "12px 30px", fontSize: 16 }}>تواصل معنا</Link>
-            <Link href="/register" className="btn ghost" style={{ padding: "12px 30px", fontSize: 16 }}>احجز درسًا تجريبيًا مجانًا</Link>
+            <Link href="/book" className="btn ghost" style={{ padding: "12px 30px", fontSize: 16 }}>احجز درسًا تجريبيًا مجانًا</Link>
           </div>
         </div>
       </div>

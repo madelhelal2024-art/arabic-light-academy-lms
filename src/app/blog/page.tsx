@@ -101,7 +101,7 @@ export default function Blog() {
                     <p style={{ lineHeight: 1.95, margin: "12px 0 0", background: CREAM, border: "1px solid #F0E4D2", borderRadius: 12, padding: "12px 16px" }}>
                       طبّق ما في هذا المقال خطوة بخطوة، وإذا أردت متابعة شخصية
                       مع مدرّس متخصص فاحجز{" "}
-                      <Link href="/register" style={{ color: ORANGE, fontWeight: 900 }}>درسًا تجريبيًا مجانيًا</Link>
+                      <Link href="/book" style={{ color: ORANGE, fontWeight: 900 }}>درسًا تجريبيًا مجانيًا</Link>
                       {" "}وسنضع لك خطة تناسب هدفك ومستواك.
                     </p>
                   )}

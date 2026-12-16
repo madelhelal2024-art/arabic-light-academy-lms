@@ -53,7 +53,7 @@ export default function Testimonials() {
             ابدأ بدرس تجريبي مجاني، وقيّم مستواك مع مدرّس متخصص قبل أي التزام.
           </p>
           <div className="row" style={{ justifyContent: "center", marginTop: 18 }}>
-            <Link href="/register" className="btn amber" style={{ padding: "12px 30px", fontSize: 16 }}>احجز درسًا تجريبيًا مجانًا</Link>
+            <Link href="/book" className="btn amber" style={{ padding: "12px 30px", fontSize: 16 }}>احجز درسًا تجريبيًا مجانًا</Link>
             <Link href="/courses" className="btn ghost" style={{ padding: "12px 30px", fontSize: 16 }}>تصفح الدورات</Link>
           </div>
         </div>

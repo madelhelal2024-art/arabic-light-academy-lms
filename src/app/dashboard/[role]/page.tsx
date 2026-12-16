@@ -1,17 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useStore, courseProgress } from "@/lib/store";
 import { categories, seedBooks, seedLive, plans, instructors } from "@/lib/seed";
 import { meetingPath, newRoomSlug, sanitizeRoom, teacherRoom } from "@/lib/meeting";
 import { Bars, CourseCard, inst } from "@/components/ui";
+import { PROGRAMS, LEVELS, TRIAL_STATUS } from "@/lib/trial";
 
 const MENUS:any={
  admin:[["الرئيسية",[["overview","grid","لوحة التحكم"]]],
  ["المستخدمون",[["users","users","كل المستخدمين"],["students","grad","الطلاب"],["instructors","teach","المحاضرون"]]],
  ["المحتوى والدورات",[["courses","book","الدورات"],["builder","layers","باني المنهج (الوحدات والدروس والاختبارات)"],["categories","tag","التصنيفات"],["bundles","gift","الحزم والباقات"],["books","lib","الكتب"],["certificates","cert","الشهادات وقوالبها"]]],
- ["التشغيل",[["enrollments","pen","التسجيلات"],["live","video","الحصص المباشرة"],["reviews","star","التقييمات"],["announcements","mega","الإعلانات"]]],
+ ["التشغيل",[["trials","cal","الحصص التجريبية"],["enrollments","pen","التسجيلات"],["live","video","الحصص المباشرة"],["reviews","star","التقييمات"],["announcements","mega","الإعلانات"]]],
  ["المال والمدفوعات",[["payments","card","المدفوعات"],["manual","wallet","المدفوعات اليدوية"],["plans","crown","خطط الاشتراك"],["coupons","ticket","الكوبونات"],["reports","chart","التقارير"]]],
  ["الموقع والإعدادات",[["sitebuilder","globe","منشئ الموقع ومحرر الصفحات"],["gateways","bank","بوابات الدفع"],["settings","gear","الإعدادات العامة والهوية والألوان"]]]],
  instructor:[["الرئيسية",[["overview","grid","لوحة التحكم"]]],
@@ -29,7 +30,7 @@ const MENUS:any={
  ["التسويق",[["marketing","ticket","الكوبونات"],["offers","gift","العروض"],["referral","path","برنامج الإحالة"]]],
  ["الملف الشخصي",[["profile","profile","عرض وتعديل الملف"],["accountsettings","gear","إعدادات الحساب"],["notifsettings","bell","إعدادات الإشعارات"],["security","lock","الأمان"]]],
  ["الدعم",[["help","help","مركز المساعدة"]]]],
- student:[["الرئيسية",[["overview","grid","لوحة التحكم"]]],
+ student:[["الرئيسية",[["overview","grid","لوحة التحكم"],["mytrials","cal","حصصي التجريبية"]]],
  ["دوراتي",[["mycourses","book","الدورات المسجلة"],["inprogress","play","قيد التقدم"],["completed","check","المكتملة"],["recommendations","star","التوصيات"],["/courses","globe","تصفح الدورات"]]],
  ["البث المباشر",[["live","video","كل الجلسات"],["schedules","cal","الجداول"],["myschedule","cal","جدولي"],["recordings","film","التسجيلات"],["attendance","check","الحضور"]]],
  ["الكتب",[["library","lib","مكتبتي"],["/books","globe","تصفح الكتب"]]],
@@ -85,6 +86,7 @@ const ICONS:any={
  profile:"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
  play:"m6 4 14 8-14 8z",
  check:"M20 6 9 17l-5-5",
+ refresh:"M20 12a8 8 0 1 1-2.3-5.6M20 3v4.5h-4.5",
  clock:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2",
  planner:"M8 2v4M16 2v4M3 8h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 16l2 2 4-4",
  target:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
@@ -171,6 +173,9 @@ export default function Dashboard(){
  window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h);},[]);
  if(!state.user) return <div className="wrap" style={{padding:60}}><style>{ALA_STYLE}</style>
  <Empty icon="lock" title="سجّل الدخول أولًا" text={`استخدم الدخول التجريبي الفوري لتجربة ${TITLES[role as string]||"اللوحة"}`} cta="تسجيل الدخول" href="/login"/></div>;
+ // With real accounts, each user only opens the dashboard of their own role.
+ if(store.supabaseEnabled&&state.user.role!==role) return <div className="wrap" style={{padding:60}}><style>{ALA_STYLE}</style>
+ <Empty icon="lock" title="هذه اللوحة غير متاحة لحسابك" text="انتقل إلى لوحة حسابك لمتابعة دروسك وحجوزاتك." cta="لوحة حسابي" href={`/dashboard/${state.user.role}`}/></div>;
  const menu=MENUS[role as string]||MENUS.student;
  const flash=(m:string)=>{setMsg(m);setTimeout(()=>setMsg(""),3500);};
  const go=(k:string)=>{if(k.startsWith("/"))router.push(k);else setSec(k);};
@@ -533,6 +538,8 @@ function Section({sec:rawSec,role,store,flash,setSec}:any){
  <div className="grid g4" style={{marginTop:18}}>{["القالب الذهبي","القالب الأخضر","قالب الأطفال","قالب الإجازة"].map(t=>
  <div className="card" key={t} style={{textAlign:"center"}}><span className="ala-stat-ico" style={{background:"#f7ead9",color:"#6b4429",margin:"0 auto"}}><Ico n="cert" size={26}/></span><h3>{t}</h3>
  <button className="btn ghost small" onClick={()=>flash("تم اختيار القالب")}>استخدام</button></div>)}</div></>}</>;
+ if(sec==="trials"&&role==="admin")return <TrialsAdmin store={store} flash={flash}/>;
+ if(sec==="mytrials")return <MyTrials store={store}/>;
  if(sec==="enrollments")return <><h1> التسجيلات</h1><div className="card" style={{overflowX:"auto"}}>
  <table><thead><tr><th>الطالب</th><th>الدورة</th><th>التقدم</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>
  {[["مريم خالد","العربية القرآنية من الصفر","72%","2026-12-02"],["يوسف أحمد","أحكام التجويد كاملة","45%","2026-12-05"],["حسن علي","العربية للأطفال — مستوى النجوم","90%","2026-12-08"],["سارة محمود","النحو الميسّر بالأمثلة القرآنية","18%","2026-12-11"]].map(([n,c,p,d])=>
@@ -945,4 +952,78 @@ function CourseWizard({store,flash,setSec}:any){
  </span>
  </div>
  </div></>;
+}
+
+const STATUS_TONE:any={new:["#fdebd7","#b85c28"],contacted:["#e8f1fb","#1d5fa8"],scheduled:["#e6f4ee","#167a4a"],completed:["#eef0f2","#4b5563"],cancelled:["#fdecec","#b42318"],no_show:["#fdecec","#b42318"]};
+function StatusBadge({s}:{s:string}){const t=STATUS_TONE[s]||STATUS_TONE.new;
+ return <span className="badge" style={{background:t[0],color:t[1],whiteSpace:"nowrap"}}>{TRIAL_STATUS[s]||s}</span>;}
+const fmtDate=(v?:string|null)=>v?new Date(v).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"—";
+// "YYYY-MM-DDTHH:mm" in the admin's local time for <input type="datetime-local">.
+const toLocalInput=(v?:string|null)=>{if(!v)return "";const d=new Date(v);const p=(n:number)=>String(n).padStart(2,"0");
+ return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;};
+
+function useTrialRows(store:any){
+ const [rows,setRows]=useState<any[]>([]); const [loading,setLoading]=useState(true); const [err,setErr]=useState("");
+ const load=async()=>{setLoading(true);const r=await store.loadTrialBookings();setRows(r.rows);setErr(r.error||"");setLoading(false);};
+ useEffect(()=>{load();},[store.state.user?.id]);
+ return {rows,loading,err,load,setRows};
+}
+
+function TrialsAdmin({store,flash}:any){
+ const {rows,loading,err,load}=useTrialRows(store);
+ const [filter,setFilter]=useState("all"); const [open,setOpen]=useState<string|null>(null);
+ const [edit,setEdit]=useState<any>({}); const [saving,setSaving]=useState(false);
+ const shown=rows.filter(r=>filter==="all"||r.status===filter);
+ const count=(k:string)=>rows.filter(r=>r.status===k).length;
+ const startEdit=(r:any)=>{setOpen(open===r.id?null:r.id);setEdit({status:r.status,scheduled_at:toLocalInput(r.scheduled_at),admin_notes:r.admin_notes||""});};
+ const save=async(id:string)=>{setSaving(true);
+  const e=await store.updateTrialBooking(id,{status:edit.status,scheduled_at:edit.scheduled_at?new Date(edit.scheduled_at).toISOString():null,admin_notes:edit.admin_notes||null});
+  setSaving(false); if(e){flash(e==="NOT_ALLOWED"?"لا تملك صلاحية تعديل هذا الحجز":"تعذر حفظ التعديل، حاول مرة أخرى");return;}
+  flash("تم حفظ الحجز"); setOpen(null); load();};
+ return <><div className="row between" style={{flexWrap:"wrap",gap:10}}><h1 style={{margin:0}}>الحصص التجريبية</h1>
+ <button className="btn ghost small" onClick={load}><Ico n="refresh" size={16}/> تحديث</button></div>
+ <p className="mut">طلبات الحصص التجريبية المجانية من صفحة الحجز، الأحدث أولًا.</p>
+ <StatRow items={[["inbox","طلبات جديدة",count("new")],["msg","تم التواصل",count("contacted")],["cal","مواعيد محددة",count("scheduled")],["check","حصص تمت",count("completed")]]}/>
+ <div className="row" style={{gap:8,margin:"18px 0 12px",flexWrap:"wrap"}}>
+ {[["all","الكل"],...Object.entries(TRIAL_STATUS)].map(([k,v])=><button key={k} className={"btn small"+(filter===k?"":" ghost")} onClick={()=>setFilter(k)}>{v}{k!=="all"?` (${count(k)})`:` (${rows.length})`}</button>)}
+ </div>
+ {err?<Empty icon="lock" title="تعذر تحميل الحجوزات" text="تأكد أن حسابك مدير ثم حدّث الصفحة."/>
+ :loading?<div className="card"><p className="mut" style={{margin:0}}>جارٍ تحميل الحجوزات…</p></div>
+ :!shown.length?<Empty icon="cal" title="لا توجد حجوزات هنا بعد" text="أي حجز جديد من صفحة الحجز سيظهر في هذه القائمة." cta="فتح صفحة الحجز" href="/book"/>
+ :<div className="card" style={{overflowX:"auto"}}><table><thead><tr><th>الاسم</th><th>التواصل</th><th>البرنامج</th><th>المواعيد المناسبة</th><th>تاريخ الطلب</th><th>الحالة</th><th></th></tr></thead><tbody>
+ {shown.map((r:any)=><Fragment key={r.id}><tr>
+ <td><b>{r.full_name}</b>{r.user_id&&<span className="mut" style={{display:"block",fontSize:12}}>لديه حساب</span>}</td>
+ <td><a href={`https://wa.me/${String(r.phone).replace(/[^0-9]/g,"")}`} target="_blank" rel="noreferrer" dir="ltr" style={{display:"block",fontWeight:700}}>{r.phone}</a>
+ <a href={`mailto:${r.email}`} dir="ltr" style={{fontSize:13}}>{r.email}</a></td>
+ <td>{PROGRAMS[r.program]||r.program}<span className="mut" style={{display:"block",fontSize:12.5}}>{r.learner==="child"?`لطفل${r.learner_age?` (${r.learner_age} سنة)`:""}`:`لنفسه · ${LEVELS[r.level]||"—"}`}</span></td>
+ <td style={{maxWidth:220}}>{r.preferred_times||"—"}{r.timezone&&<span className="mut" dir="ltr" style={{display:"block",fontSize:12}}>{r.timezone}{r.country?` · ${r.country}`:""}</span>}</td>
+ <td style={{whiteSpace:"nowrap"}}>{fmtDate(r.created_at)}</td>
+ <td><StatusBadge s={r.status}/>{r.scheduled_at&&<span className="mut" style={{display:"block",fontSize:12,whiteSpace:"nowrap"}}>{fmtDate(r.scheduled_at)}</span>}</td>
+ <td><button className="btn small ghost" onClick={()=>startEdit(r)}>{open===r.id?"إغلاق":"إدارة"}</button></td></tr>
+ {open===r.id&&<tr><td colSpan={7} style={{background:"var(--bg2, #faf6f0)"}}>
+ {r.notes&&<p style={{margin:"0 0 10px",lineHeight:1.9}}><b>ملاحظات الطالب:</b> {r.notes}</p>}
+ {r.source&&<p className="mut" style={{margin:"0 0 10px",fontSize:13}} dir="ltr">{r.source}</p>}
+ <div className="grid g3" style={{gap:12}}>
+ <span><label>الحالة</label><select value={edit.status} onChange={e=>setEdit({...edit,status:e.target.value})}>{Object.entries(TRIAL_STATUS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></span>
+ <span><label>موعد الحصة (بتوقيتك)</label><input type="datetime-local" value={edit.scheduled_at} onChange={e=>setEdit({...edit,scheduled_at:e.target.value})}/></span>
+ <span><label>ملاحظات داخلية</label><input maxLength={2000} value={edit.admin_notes} onChange={e=>setEdit({...edit,admin_notes:e.target.value})} placeholder="لا تظهر للطالب"/></span>
+ </div>
+ <button className="btn small" style={{marginTop:12}} disabled={saving} onClick={()=>save(r.id)}>{saving?"جارٍ الحفظ…":"حفظ"}</button>
+ </td></tr>}</Fragment>)}
+ </tbody></table></div>}</>;
+}
+
+function MyTrials({store}:any){
+ const {rows,loading}=useTrialRows(store);
+ return <><div className="row between" style={{flexWrap:"wrap",gap:10}}><h1 style={{margin:0}}>حصصي التجريبية</h1>
+ <Link className="btn small" href="/book"><Ico n="cal" size={16}/> حجز حصة تجريبية</Link></div>
+ <p className="mut">تابع حالة طلبات الحصص التجريبية المرتبطة بحسابك.</p>
+ {loading?<div className="card"><p className="mut" style={{margin:0}}>جارٍ التحميل…</p></div>
+ :!rows.length?<Empty icon="cal" title="لا توجد حجوزات بعد" text="احجز درسك التجريبي المجاني، وسيتواصل معك فريقنا لتحديد الموعد." cta="احجز الآن" href="/book"/>
+ :<div className="grid g2">{rows.map((r:any)=><div className="card" key={r.id}>
+ <div className="row between" style={{flexWrap:"nowrap",gap:10}}><h3 style={{margin:0}}>{PROGRAMS[r.program]||r.program}</h3><StatusBadge s={r.status}/></div>
+ <p className="mut" style={{margin:"8px 0 0",lineHeight:1.9}}>{r.learner==="child"?`لطفلي${r.learner_age?` (${r.learner_age} سنة)`:""}`:"لي أنا"} · طلبت في {fmtDate(r.created_at)}</p>
+ {r.scheduled_at?<p style={{margin:"8px 0 0",fontWeight:800}}>موعد الحصة: {fmtDate(r.scheduled_at)}</p>
+ :<p className="mut" style={{margin:"8px 0 0"}}>سنتواصل معك لتحديد الموعد على: {r.preferred_times||"—"}</p>}
+ </div>)}</div>}</>;
 }

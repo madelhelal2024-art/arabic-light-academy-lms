@@ -44,7 +44,7 @@ export default function About() {
               تجريبي مجاني نقيّم فيه مستواه ونضع له خطة تناسب هدفه ووقته.
             </p>
             <div className="row" style={{ marginTop: 20 }}>
-              <Link href="/register" className="btn amber" style={{ padding: "12px 28px", fontSize: 16 }}>احجز درسًا تجريبيًا مجانًا</Link>
+              <Link href="/book" className="btn amber" style={{ padding: "12px 28px", fontSize: 16 }}>احجز درسًا تجريبيًا مجانًا</Link>
               <Link href="/courses" className="btn ghost" style={{ padding: "12px 28px", fontSize: 16 }}>تصفح الدورات</Link>
             </div>
           </div>

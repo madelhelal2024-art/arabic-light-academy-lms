@@ -35,15 +35,19 @@ export default function Register() {
   const [f, setF] = useState({ name: "", email: "", phone: "", pw: "", pw2: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (f.pw !== f.pw2) { setErr("كلمتا المرور غير متطابقتين، تحقق منهما وحاول مرة أخرى."); return; }
     setErr(""); setBusy(true);
-    const r = await register(f.name.trim(), f.email.trim(), f.pw, "student");
+    const r = await register(f.name.trim(), f.email.trim(), f.pw, "student", f.phone.trim());
     setBusy(false);
-    if (r) { setErr("تعذر إنشاء الحساب، قد يكون البريد مسجلًا من قبل. جرّب تسجيل الدخول أو استخدم بريدًا آخر."); return; }
+    if (r === "CONFIRM_EMAIL") { setSent(true); return; }
+    if (r === "ALREADY_REGISTERED" || (r && /registered|exists/i.test(r))) { setErr("هذا البريد مسجّل لدينا بالفعل. سجّل الدخول أو استخدم «نسيت كلمة المرور»."); return; }
+    if (r && /password/i.test(r)) { setErr("كلمة المرور ضعيفة، اختر كلمة مرور أطول تجمع بين الحروف والأرقام."); return; }
+    if (r) { setErr("تعذر إنشاء الحساب الآن، حاول مرة أخرى بعد قليل."); return; }
     router.push("/dashboard/student");
   };
 
@@ -62,6 +66,15 @@ export default function Register() {
             ابدأ رحلتك مع العربية والقرآن والتجويد، واحجز درسك التجريبي المجاني.
           </p>
 
+          {sent ? (
+            <div role="status" style={{ background: CREAM, border: "1px solid #F0E4D2", borderRadius: 14, padding: "18px 18px", margin: "20px 0 0", lineHeight: 2, color: BROWN, textAlign: "center" }}>
+              <div style={{ fontWeight: 900, fontSize: 18, marginBottom: 6 }}>تم إنشاء حسابك ✅</div>
+              أرسلنا رسالة تأكيد إلى <b dir="ltr">{f.email}</b>. افتح الرسالة واضغط رابط التأكيد، ثم سجّل الدخول.
+              <div style={{ marginTop: 14 }}>
+                <Link href="/login" style={{ color: ORANGE, fontWeight: 900 }}>الذهاب إلى تسجيل الدخول</Link>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={submit}>
             <label style={label} htmlFor="reg-name">الاسم الكامل</label>
             <div style={fieldWrap}>
@@ -110,6 +123,7 @@ export default function Register() {
               {" "}و<Link href="/privacy" style={{ color: ORANGE, fontWeight: 800 }}>سياسة الخصوصية</Link>.
             </p>
           </form>
+          )}
 
           <div className="row" style={{ gap: 12, margin: "22px 0 16px" }}>
             <span style={{ flex: 1, height: 1, background: "#EFE3D0" }} />

@@ -11,18 +11,23 @@ npm run dev
 ```
 بدون أي إعدادات يعمل التطبيق في **وضع Demo كامل**: بيانات تجريبية جاهزة، وأزرار دخول فوري للأدوار الثلاثة (مدير / محاضر / طالب) من صفحة تسجيل الدخول، وكل التعديلات تُحفظ في متصفحك (localStorage).
 
-## ربط Supabase (مشروع جديد)
-1. أنشئ **مشروعًا جديدًا** في [supabase.com](https://supabase.com) (لا تستخدم مشروعًا قائمًا).
-2. في **SQL Editor**: الصق محتوى `supabase/schema.sql` وشغّله، ثم `supabase/seed.sql`.
-3. من **Settings → API** انسخ `Project URL` و`anon public key`.
-4. في Vercel → مشروعك الجديد → **Settings → Environment Variables** أضف:
+## ربط Supabase (المرحلة الأولى: الحسابات وحجز الحصة التجريبية)
+الجداول المستخدمة فعليًا الآن موجودة في `supabase/migrations/` (الحسابات `profiles` وحجوزات الحصص التجريبية `trial_bookings` مع سياسات RLS).
+ملف `supabase/schema.sql` القديم **غير مطبَّق** ويحتاج مراجعة أمنية قبل استخدامه في المراحل القادمة.
+
+1. طبّق ملفات `supabase/migrations/` بالترتيب على مشروع Supabase.
+2. من **Settings → API** انسخ `Project URL` والمفتاح العام (publishable / anon).
+3. في Vercel → **Settings → Environment Variables** أضف:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   ثم أعد النشر (Redeploy). محليًا ضعهما في `.env.local` (انظر `.env.example`).
-5. سجّل حسابك من صفحة «حساب جديد» في الموقع، ثم اجعل نفسك مديرًا من SQL Editor:
+   محليًا ضعهما في `.env.local` (انظر `.env.example`).
+4. في Supabase → **Authentication → URL Configuration** أضف رابط الموقع في Site URL وRedirect URLs حتى تعمل روابط تأكيد البريد.
+5. لإرسال رسائل التأكيد للزوار فعّل SMTP خاص (مثل Resend) من **Authentication → Emails**؛ بريد Supabase الافتراضي محدود جدًا.
+6. كل حساب جديد يُنشأ بدور «طالب» دائمًا. لترقية حساب لمدير من SQL Editor:
    ```sql
    update public.profiles set role='admin' where email='بريدك@هنا';
    ```
+7. حجوزات الحصص التجريبية تظهر للمدير في لوحة التحكم → «التشغيل» → «الحصص التجريبية»، وللطالب في «حصصي التجريبية». صفحة الحجز: `/book`.
 
 ## الحسابات التجريبية
 في وضع Demo لا توجد كلمات مرور: أزرار «دخول تجريبي فوري» في صفحة الدخول تدخلك كمدير أو محاضر أو طالب مباشرة. بعد ربط Supabase تصبح الحسابات حقيقية عبر Supabase Auth، والدور يُحفظ في جدول `profiles`.
