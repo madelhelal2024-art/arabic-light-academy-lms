@@ -24,8 +24,8 @@ const initial = () => ({
 export function StoreProvider({children}:{children:React.ReactNode}){
   const [state,setState]=useState<any>(initial);
   const [ready,setReady]=useState(false);
-  useEffect(()=>{ try{ const s=localStorage.getItem("ala-v1"); if(s) setState({...initial(),...JSON.parse(s)}); }catch{} setReady(true); },[]);
-  useEffect(()=>{ if(ready) try{ localStorage.setItem("ala-v1",JSON.stringify(state)); }catch{} },[state,ready]);
+  useEffect(()=>{ try{ const s=localStorage.getItem("ala-v2"); if(s){ const p=JSON.parse(s); const base=initial(); const courses=(p.courses||base.courses).map((c:any)=>{ const seed=base.courses.find((x:any)=>x.id===c.id); return seed?{...c,status:seed.status,img:seed.img,titleEn:seed.titleEn,durationLabel:seed.durationLabel,lessonsCount:seed.lessonsCount}:c; }); setState({...base,...p,courses}); } }catch{} setReady(true); },[]);
+  useEffect(()=>{ if(ready) try{ localStorage.setItem("ala-v2",JSON.stringify(state)); }catch{} },[state,ready]);
   useEffect(()=>{ document.documentElement.dataset.theme = state.dark?"dark":"light"; },[state.dark]);
   const update=(fn:(s:any)=>any)=>setState((s:any)=>fn({...s}));
   const api={

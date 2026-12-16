@@ -5,7 +5,7 @@ const BROWN_D = "#4A2A18", ORANGE = "#E67E22", CREAM = "#FDF6EC";
 // RTL order: first card sits on the right. Individual is the featured middle card.
 const PLANS = [
   {
-    name: "Small Group",
+    name: "المجموعة الصغيرة", nameEn: "Small Group",
     price: 8,
     featured: false,
     features: [
@@ -17,7 +17,7 @@ const PLANS = [
     ],
   },
   {
-    name: "Individual",
+    name: "الباقة الفردية", nameEn: "Individual",
     price: 12,
     featured: true,
     features: [
@@ -29,7 +29,7 @@ const PLANS = [
     ],
   },
   {
-    name: "Economy",
+    name: "الباقة الاقتصادية", nameEn: "Economy",
     price: 6,
     featured: false,
     features: [
@@ -43,16 +43,16 @@ const PLANS = [
 
 export default function Pricing() {
   return (
-    <section style={{ background: CREAM, padding: "56px 0 72px" }}>
-      <div className="wrap">
-        <div style={{ textAlign: "center", marginBottom: 44 }}>
-          <h1 style={{ fontSize: "clamp(28px,3.6vw,34px)", color: BROWN_D, margin: "0 0 8px" }}>
-            الأسعار
-          </h1>
-          <p className="mut" style={{ fontSize: 17, lineHeight: 1.9, margin: 0 }}>
-            خطط مرنة تناسب احتياجاتك التعليمية
-          </p>
+    <>
+      <section className="page-hero">
+        <div className="wrap">
+          <h1>الأسعار</h1>
+          <div className="hero-rule" />
+          <p>خطط مرنة تناسب احتياجاتك التعليمية</p>
         </div>
+      </section>
+      <section style={{ background: CREAM, padding: "56px 0 72px" }}>
+      <div className="wrap">
 
         <div className="grid g3" style={{ alignItems: "stretch" }}>
           {PLANS.map((p) => (
@@ -74,9 +74,8 @@ export default function Pricing() {
                   الأكثر شعبية
                 </span>
               )}
-              <h2 dir="ltr" style={{ fontSize: 22, color: BROWN_D, margin: "0 0 14px" }}>
-                {p.name}
-              </h2>
+              <h2 style={{ fontSize: 23, color: BROWN_D, margin: "0 0 4px" }}>{p.name}</h2>
+              <p dir="ltr" className="mut" style={{ margin: "0 0 14px", fontWeight: 700, fontSize: 14 }}>{p.nameEn}</p>
               <p className="row" style={{
                 justifyContent: "center", alignItems: "baseline", gap: 7, margin: "0 0 6px",
               }}>
@@ -105,7 +104,36 @@ export default function Pricing() {
             </article>
           ))}
         </div>
+
+        <div className="card" style={{ marginTop: 48, padding: "30px 32px" }}>
+          <h2 style={{ color: BROWN_D, fontSize: 27, margin: "0 0 16px" }}>أسئلة عن الدفع</h2>
+          {[
+            ["ما طرق الدفع المتاحة؟", "نقبل البطاقات البنكية (Visa / Mastercard) وPayPal والتحويل البنكي، وداخل مصر: فودافون كاش وفوري وأورانج كاش."],
+            ["هل الدفع آمن؟", "نعم، تتم المدفوعات عبر بوابات دفع آمنة ومشفرة، ولا نحتفظ ببيانات بطاقتك البنكية على خوادمنا."],
+            ["هل يمكنني الدفع بعملة بلدي؟", "تُعرض الأسعار بالدولار الأمريكي وتُحوَّل تلقائيًا إلى عملة بطاقتك عند الدفع، وداخل مصر يمكن الدفع بالجنيه عبر المحافظ الإلكترونية وفوري."],
+            ["هل يوجد اختبار تحديد مستوى مجاني؟", "نعم، احجز اختبار تحديد مستوى مجانيًا قبل الاشتراك لنرشح لك الخطة والبرنامج المناسبين دون أي التزام."],
+          ].map(([q, a]) => (
+            <details key={q} style={{ borderTop: "1px solid #EFE3D0", padding: "14px 2px" }}>
+              <summary style={{ cursor: "pointer", fontWeight: 800, color: BROWN_D }}>{q}</summary>
+              <p className="mut" style={{ lineHeight: 2, margin: "10px 0 2px" }}>{a}</p>
+            </details>
+          ))}
+        </div>
+
+        <div style={{
+          marginTop: 34, textAlign: "center", borderRadius: 20, padding: "40px 28px",
+          background: `linear-gradient(135deg, ${BROWN_D}, #6B3A1F)`, color: "#FDF6EC",
+        }}>
+          <h2 style={{ color: "#fff", fontSize: 29, margin: "0 0 10px" }}>ابدأ رحلتك مع العربية والقرآن اليوم</h2>
+          <p style={{ color: "#F3E2C7", lineHeight: 1.95, margin: "0 auto 22px", maxWidth: 560 }}>
+            احجز اختبار تحديد مستوى مجانيًا، وسنرشح لك الخطة المناسبة لمستواك وهدفك ووقتك.
+          </p>
+          <Link href="/register" className="btn amber" style={{ background: ORANGE, borderColor: ORANGE, fontSize: 16, padding: "13px 34px" }}>
+            احجز اختبار تحديد مستوى مجانًا
+          </Link>
+        </div>
       </div>
-    </section>
+      </section>
+    </>
   );
 }

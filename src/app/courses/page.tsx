@@ -5,14 +5,11 @@ import { useStore } from "@/lib/store";
 import { CourseCard, Icon } from "@/components/ui";
 
 const BROWN_D = "#4A2A18", BROWN = "#6B3A1F", ORANGE = "#E67E22";
-const CHIPS = ["الكل", "العربية", "القرآن", "التجويد", "الدراسات الإسلامية", "الأطفال"];
+const CHIPS: [string, string][] = [["All Courses", "الكل"], ["Arabic", "العربية"], ["Tajweed", "التجويد"]];
 
 function initialChip(param: string | null): string {
   if (!param) return "الكل";
-  if (CHIPS.includes(param)) return param;
-  // e.g. ?cat=القرآن الكريم or ?cat=العربية للأطفال
-  if (param.includes("الأطفال")) return "الأطفال";
-  const hit = CHIPS.filter((c) => c !== "الكل" && param.includes(c))
+  const hit = CHIPS.map((c) => c[1]).filter((c) => c !== "الكل" && param.includes(c))
     .sort((a, b) => b.length - a.length)[0];
   return hit || "الكل";
 }
@@ -62,7 +59,7 @@ function Catalog() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="ابحث عن دورة..."
+            placeholder="Search courses..."
             aria-label="ابحث عن دورة"
             style={{ flex: "1 1 260px" }}
           />
@@ -76,7 +73,7 @@ function Catalog() {
         </div>
 
         <div className="row" style={{ gap: 8, marginBottom: 26 }}>
-          {CHIPS.map((c) => {
+          {CHIPS.map(([label, c]) => {
             const on = cat === c;
             return (
               <button key={c} onClick={() => setCat(c)} aria-pressed={on}
@@ -87,7 +84,7 @@ function Catalog() {
                   borderRadius: 999, padding: "7px 18px", cursor: "pointer",
                   fontFamily: "inherit", fontWeight: 700, fontSize: 14,
                 }}>
-                {c}
+                <span dir="ltr">{label}</span>
               </button>
             );
           })}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { Icon, LogoMark } from "@/components/ui";
+import { AuthPanel, GoogleButton, Icon, LogoMark } from "@/components/ui";
 
 const BROWN = "#4A2A18", BROWN2 = "#6B3A1F", ORANGE = "#E67E22", CREAM = "#FDF6EC";
 
@@ -54,7 +54,7 @@ export default function Login() {
   };
 
   return (
-    <section style={{ background: CREAM, minHeight: "100vh", display: "grid", placeItems: "center", padding: "40px 18px 56px" }}>
+    <div className="auth-split"><div className="auth-form-side">
       <div style={{ width: "100%", maxWidth: 540, background: "#fff", borderRadius: 20, overflow: "hidden", boxShadow: "0 18px 48px rgba(74,42,24,.16)", border: "1px solid #F0E4D2" }}>
         <div style={{ background: `linear-gradient(135deg, ${BROWN}, ${BROWN2})`, padding: "30px 24px 24px", textAlign: "center" }}>
           <div style={{ display: "grid", placeItems: "center" }}><LogoMark size={76} /></div>
@@ -105,12 +105,25 @@ export default function Login() {
             </button>
           </form>
 
+          <div className="row" style={{ gap: 12, margin: "22px 0 16px" }}>
+            <span style={{ flex: 1, height: 1, background: "#EFE3D0" }} />
+            <span className="mut" style={{ fontSize: 13.5, fontWeight: 700 }}>أو</span>
+            <span style={{ flex: 1, height: 1, background: "#EFE3D0" }} />
+          </div>
+          <GoogleButton />
+          <div className="row" style={{ justifyContent: "center", gap: 8, marginTop: 18 }}>
+            <span className="badge">تشفير SSL آمن</span>
+            <span className="badge amber">25,000+ طالب</span>
+          </div>
+
           <p className="mut" style={{ textAlign: "center", margin: "20px 0 0" }}>
             ليس لديك حساب؟{" "}
             <Link href="/register" style={{ color: ORANGE, fontWeight: 900 }}>إنشاء حساب جديد</Link>
           </p>
         </div>
       </div>
-    </section>
+      </div>
+      <AuthPanel />
+    </div>
   );
 }

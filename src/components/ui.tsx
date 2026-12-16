@@ -56,29 +56,28 @@ export function Icon({ name, size }: { name: string; size?: number }) {
 
 /* ================= logo: open book, orange/grey, AL (mark alone) ================= */
 export function LogoMark({ size = 48, light = false }: { size?: number; light?: boolean }) {
-  const ink = light ? "#ffffff" : "#3b2416";
+  const grey = light ? "#ffffff" : "#6b7280";
+  const ink = light ? "#ffffff" : "#4A2A18";
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label="Arabic Light Academy">
-      <circle cx="32" cy="7.5" r="3.6" fill="#e67e22" />
-      <g stroke="#e67e22" strokeWidth="2.2" strokeLinecap="round">
-        <path d="M32 0.8v2.4M21.5 3.4l1.7 1.7M42.5 3.4l-1.7 1.7" />
+      {/* sun rays above the book */}
+      <circle cx="32" cy="8" r="3.4" fill="#E67E22" />
+      <g stroke="#E67E22" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M32 1v2.6M21 3.6l1.8 1.8M43 3.6l-1.8 1.8" />
       </g>
-      <path d="M32 20C25.5 14.6 16.5 12.6 6.5 14.6v34C16.5 46.6 25.5 48.6 32 54Z"
-        fill={light ? "rgba(255,255,255,.16)" : "#e8e4de"}
-        stroke={light ? "#ffffff" : "#6b7280"} strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M32 20c6.5-5.4 15.5-7.4 25.5-5.4v34C47.5 46.6 38.5 48.6 32 54Z"
-        fill="#e67e22" stroke={light ? "#ffffff" : "#c96427"} strokeWidth="2.4" strokeLinejoin="round" />
-      <g stroke={light ? "rgba(255,255,255,.75)" : "#9aa0a8"} strokeWidth="2" strokeLinecap="round">
-        <path d="M12 23.5c4.6-.8 9-.3 13 1.6M12 30.5c4.6-.8 9-.3 13 1.6" />
+      {/* open book outline, linear style */}
+      <path d="M32 22C26 16.8 17.5 15 7 16.8v33C17.5 48 26 49.8 32 55Z"
+        fill="none" stroke={grey} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M32 22c6-5.2 14.5-7 25-5.2v33C46.5 48 38 49.8 32 55Z"
+        fill="none" stroke="#E67E22" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M32 22v33" stroke={ink} strokeWidth="2.2" strokeLinecap="round" opacity=".55" />
+      {/* A on the left page, L on the right page */}
+      <g fill="none" stroke={ink} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M13.5 44 19.5 29l6 15M15.8 38.5h7.4" />
       </g>
-      <g stroke="#fff3e6" strokeWidth="2" strokeLinecap="round" opacity=".85">
-        <path d="M52 23.5c-4.6-.8-9-.3-13 1.6M52 30.5c-4.6-.8-9-.3-13 1.6" />
+      <g fill="none" stroke="#E67E22" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M41 29v15h9.5" />
       </g>
-      <text x="19" y="46" textAnchor="middle" fontFamily="Cairo, sans-serif"
-        fontWeight="900" fontSize="17" fill={ink}>A</text>
-      <text x="45" y="46" textAnchor="middle" fontFamily="Cairo, sans-serif"
-        fontWeight="900" fontSize="17" fill="#ffffff">L</text>
-      <path d="M32 20v34" stroke={ink} strokeWidth="2" opacity=".35" />
     </svg>
   );
 }
@@ -141,7 +140,36 @@ export function Header() {
   return (
     <header className="top">
       <div className="wrap topbar">
-        <Logo size={36} />
+        <Logo size={40} />
+        <nav className="desktop-nav" aria-label="التنقل الرئيسي">
+          <span className="desktop-nav-item has-drop">
+            التصنيفات <Icon name="chev" size={14} />
+            <span className="cat-drop">
+              <Link href="/courses?cat=العربية">اللغة العربية</Link>
+              <Link href="/courses?cat=التجويد">القرآن والتجويد</Link>
+              <Link href="/courses?cat=الدراسات الإسلامية">الدراسات الإسلامية</Link>
+              <Link href="/courses?cat=الأطفال">برامج الأطفال</Link>
+            </span>
+          </span>
+          <Link href="/" className={pathname === "/" ? "on" : undefined}>الرئيسية</Link>
+          <Link href="/#programs">البرامج</Link>
+          <Link href="/about" className={pathname === "/about" ? "on" : undefined}>من نحن</Link>
+          <Link href="/courses" className={pathname === "/courses" ? "on" : undefined}>الدورات</Link>
+          <Link href="/books" className={pathname === "/books" ? "on" : undefined}>المكتبة</Link>
+          <Link href="/blog" className={pathname === "/blog" ? "on" : undefined}>المدونة</Link>
+          <Link href="/pricing" className={pathname === "/pricing" ? "on" : undefined}>الأسعار</Link>
+          <Link href="/contact" className={pathname === "/contact" ? "on" : undefined}>تواصل معنا</Link>
+        </nav>
+        <div className="desktop-actions">
+          <button className="lang-brown" onClick={switchLang} aria-label="Switch language / تبديل اللغة">
+            {en ? "AR" : "EN"}
+          </button>
+          {state.user ? (
+            <Link className="btn ghost small" href={`/dashboard/${state.user.role}`}>لوحة التحكم</Link>
+          ) : (
+            <Link className="btn ghost small" href="/login">تسجيل الدخول</Link>
+          )}
+        </div>
         <button className="burger-btn" onClick={() => setOpen(true)}
           aria-label="القائمة" aria-expanded={open} aria-haspopup="true">
           <Icon name="menu" size={24} />
@@ -315,14 +343,23 @@ export function CourseCard({ c }: { c: any }) {
           <Link href={`/courses/${c.id}`}>{c.titleEn || c.title}</Link>
         </h3>
         {desc && <p className="course-desc">{desc}</p>}
-        {duration && (
-          <p className="course-duration">
-            <Icon name="clock" size={15} />
-            <span>{duration}</span>
-          </p>
-        )}
+        <div className="course-facts">
+          {duration && (
+            <span className="fact"><Icon name="clock" size={15} /><span dir="ltr">{duration}</span></span>
+          )}
+          {c.lessonsCount != null && (
+            <span className="fact"><Icon name="play" size={15} />{c.lessonsCount} درسًا</span>
+          )}
+          {c.level && (
+            <span className="fact"><Icon name="chart" size={15} />{c.level}</span>
+          )}
+        </div>
+        <p className="course-inst">
+          <span className="avatar"><Icon name="cap" size={16} /></span>
+          <span dir="ltr">{inst(c.instructor).name}</span>
+        </p>
         <div className="course-foot">
-          <span className="price">{price} <span className="cur">{currency}</span></span>
+          <span className="price" dir="ltr">{`${price} ${currency}`}</span>
           <Link className="btn ghost small" href={`/courses/${c.id}`}>عرض الدورة</Link>
         </div>
       </div>
@@ -373,5 +410,62 @@ export function Bars({ data }: { data: [string, number][] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/* ================= auth split panel ================= */
+export function AuthPanel() {
+  return (
+    <aside className="auth-panel" aria-hidden="true">
+      <img className="panel-photo" src="/images/teacher.jpg" alt="" />
+      <div>
+        <LogoMark size={64} light />
+        <h2 style={{ color: "#fff", fontSize: 32, margin: "14px 0 8px" }}>Arabic Light Academy</h2>
+        <p style={{ color: "#F3E2C7", lineHeight: 1.95, margin: 0, maxWidth: 440 }}>
+          تابع دروسك وحصصك المباشرة وتقدمك في العربية والقرآن والتجويد من لوحة واحدة.
+        </p>
+      </div>
+      <div className="dash-mock">
+        <div className="row between" style={{ marginBottom: 14 }}>
+          <b style={{ color: "#4A2A18" }}>لوحة الطالب</b>
+          <span className="badge amber">المستوى الأول</span>
+        </div>
+        {[["العربية بين يديك — المستوى الأول", 68], ["التجويد — المستوى الأول", 42], ["حصص مباشرة هذا الأسبوع", 80]].map(([t, v]: any) => (
+          <div key={t} style={{ margin: "12px 0" }}>
+            <div className="row between" style={{ fontSize: 13.5, fontWeight: 700 }}>
+              <span>{t}</span><span dir="ltr">{v}%</span>
+            </div>
+            <div className="bar" style={{ marginTop: 5 }}><i style={{ width: v + "%" }} /></div>
+          </div>
+        ))}
+        <div className="row" style={{ gap: 18, marginTop: 16, fontSize: 13.5, fontWeight: 800, color: "#4A2A18" }}>
+          <span>25,000+ طالب</span>
+          <span>حصص مباشرة يوميًا</span>
+          <span>شهادات إتمام</span>
+        </div>
+      </div>
+      <div className="row" style={{ gap: 10 }}>
+        <span className="badge" style={{ background: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.35)" }}>
+          تشفير SSL آمن
+        </span>
+        <span className="badge" style={{ background: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.35)" }}>
+          25,000+ طالب حول العالم
+        </span>
+      </div>
+    </aside>
+  );
+}
+
+export function GoogleButton() {
+  return (
+    <button type="button" className="google-btn" aria-label="تسجيل الدخول باستخدام Google">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8Z"/>
+        <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5L1.3 17.3C3.3 21.3 7.3 24 12 24Z"/>
+        <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4L1.3 6.7C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l3.9-2.9Z"/>
+        <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l3.9 2.9c.9-2.8 3.6-4.9 6.8-4.9Z"/>
+      </svg>
+      تسجيل الدخول باستخدام Google
+    </button>
   );
 }

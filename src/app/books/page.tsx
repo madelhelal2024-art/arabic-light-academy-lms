@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Icon } from "@/components/ui";
 
 const BROWN_D = "#4A2A18", BROWN = "#6B3A1F", ORANGE = "#E67E22";
-const CHIPS = ["الكل", "العربية", "القرآن", "التجويد", "الإسلامية", "الأطفال"];
+const CHIPS = ["الكل", "العربية", "القرآن", "التجويد", "الدراسات الإسلامية", "الأطفال"];
 
 export default function Books() {
   const [q, setQ] = useState("");
@@ -51,6 +51,9 @@ export default function Books() {
             );
           })}
         </div>
+        <p className="mut" style={{ fontSize: 14.5, margin: "0 0 18px" }}>
+          عرض 0 من 0 كتاب{cat !== "الكل" ? ` في تصنيف ${cat}` : ""}{q ? ` لبحث «${q}»` : ""}
+        </p>
 
         <div className="card" style={{ textAlign: "center", padding: "56px 24px" }}>
           <span style={{ color: ORANGE, display: "inline-flex", marginBottom: 12 }}>

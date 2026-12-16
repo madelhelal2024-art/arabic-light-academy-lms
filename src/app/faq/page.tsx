@@ -6,14 +6,15 @@ const BROWN = "#4A2A18", ORANGE = "#E67E22", CREAM = "#FDF6EC";
 export default function Faq() {
   return (
     <>
-      <section style={{ background: CREAM, padding: "52px 0 46px", borderBottom: "1px solid #F0E4D2", textAlign: "center" }}>
-        <div className="wrap" style={{ maxWidth: 760 }}>
-          <h1 style={{ color: BROWN, fontSize: 36, margin: "0 0 8px" }}>الأسئلة الشائعة</h1>
-          <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, margin: "0 auto 14px" }} />
-          <p className="mut" style={{ margin: 0, lineHeight: 2, fontSize: 17 }}>
-            إجابات عن أكثر الأسئلة تكرارًا حول الدرس التجريبي والأسعار وطرق الدفع
+      <section className="page-hero">
+        <div className="wrap">
+          <h1>الأسئلة الشائعة</h1>
+          <div className="hero-rule" />
+          <p>
+            إجابات عن أكثر الأسئلة تكرارًا حول اختبار تحديد المستوى والأسعار وطرق الدفع
             والمواعيد والشهادات. لم تجد سؤالك؟ راسلنا وسنجيبك بإذن الله.
           </p>
+          <p style={{ marginTop: 12, fontSize: 14.5, color: "#EAD9C2" }}>آخر تحديث: يوليو 2026</p>
         </div>
       </section>
 
@@ -21,9 +22,9 @@ export default function Faq() {
         {faqs.map((f, i) => (
           <details key={f.q} className="card" style={{ borderRadius: 16, padding: "20px 24px", margin: "0 0 14px" }}>
             <summary style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: "50%", background: "#FDEBD7", color: ORANGE,
+              <span dir="ltr" style={{ width: 44, height: 38, flexShrink: 0, borderRadius: 12, background: "#FDEBD7", color: ORANGE,
                 display: "grid", placeItems: "center", fontWeight: 900, fontSize: 16 }}>
-                {(i + 1).toLocaleString("ar-EG")}
+                {String(i + 1).padStart(2, "0")}
               </span>
               <span style={{ color: BROWN, fontSize: 17.5 }}>{f.q}</span>
             </summary>

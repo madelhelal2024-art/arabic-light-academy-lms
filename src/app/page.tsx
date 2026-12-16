@@ -6,29 +6,24 @@ import { CourseCard, Icon } from "@/components/ui";
 import { notifyAdmin, ADMIN_EMAIL } from "@/lib/email";
 
 const BROWN_D = "#4A2A18", BROWN = "#6B3A1F", ORANGE = "#E67E22", CREAM = "#FDF6EC";
-const img = (id: string, w = 1100) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+const img = (name: string) => `/images/${name}.jpg`;
 
 const PROGRAMS = [
   {
-    icon: "book", title: "العربية", cat: "العربية",
-    photo: img("photo-1434030216411-0b793f4b4173", 800),
+    icon: "book", title: "اللغة العربية", cat: "العربية",
     desc: "من الحروف والأصوات إلى المحادثة والقراءة بطلاقة، بمنهج «العربية بين يديك» ومستويات متدرجة.",
   },
   {
-    icon: "book", title: "القرآن الكريم", cat: "القرآن",
-    photo: img("photo-1609599006353-e629aaabfeae", 800),
-    desc: "حفظ وتلاوة وفهم لمعاني الآيات، بالتلقين والتسميع والمراجعة المنتظمة حتى الإتقان.",
-  },
-  {
-    icon: "play", title: "التجويد", cat: "التجويد",
-    photo: img("photo-1512632578888-169bbbc64f33", 800),
-    desc: "مخارج الحروف وصفاتها وأحكام التلاوة كاملة، مع تصحيح مباشر لقراءتك خطوة بخطوة.",
+    icon: "play", title: "القرآن والتجويد", cat: "التجويد",
+    desc: "حفظ وتلاوة بأحكام التجويد كاملة: مخارج الحروف وصفاتها، مع تصحيح مباشر لقراءتك خطوة بخطوة.",
   },
   {
     icon: "globe", title: "الدراسات الإسلامية", cat: "الدراسات الإسلامية",
-    photo: img("photo-1466442929976-97f336a657be", 800),
     desc: "العقيدة والفقه والسيرة والأخلاق بأسلوب واضح متدرج، للكبار والأطفال والمسلمين الجدد.",
+  },
+  {
+    icon: "users", title: "برامج الأطفال", cat: "الأطفال",
+    desc: "عربية وقرآن للأطفال بالقصص والأنشطة التفاعلية، في حصص فردية أو مجموعات صغيرة ممتعة.",
   },
 ];
 
@@ -39,10 +34,10 @@ const FEATURES = [
     "دروس حية فردية أو في مجموعات صغيرة، مع تصحيح فوري للتلاوة والنطق ومتابعة شخصية لكل طالب."],
   ["target", "خطة مخصصة لمستواك",
     "نقيّم مستواك أولًا، ثم نبني خطة تعلم تناسب هدفك ووقتك والمنهج المناسب لك."],
-  ["award", "شهادات إتمام",
-    "شهادة إتمام عند إنهاء كل دورة أو مستوى، توثّق تقدمك وإنجازك في التعلم."],
-  ["chart", "متابعة وتقارير تقدم",
-    "اختبارات وواجبات وتقارير دورية تُظهر تقدمك خطوة بخطوة في كل مستوى."],
+  ["book", "مناهج معروفة ومتدرجة",
+    "مستويات العربية من منهج «العربية بين يديك»، وتجويد يبدأ من مخارج الحروف حتى الإتقان."],
+  ["heart", "اهتمام شخصي بكل طالب",
+    "متابعة فردية وواجبات وتصحيح تلاوة مستمر، حتى تصل إلى هدفك بثقة ووضوح."],
   ["globe", "مواعيد مرنة حول العالم",
     "جدول حصص يناسب مختلف المناطق الزمنية، لتتعلم من أي مكان وفي الوقت المناسب لك."],
 ];
@@ -90,7 +85,7 @@ export default function Home() {
               أكاديمية أونلاين لتعليم العربية والقرآن والإسلاميات
             </span>
             <h1 dir="ltr" style={{
-              fontSize: "clamp(30px,4vw,36px)", color: "#fff", textAlign: "right",
+              fontSize: "clamp(38px,5vw,54px)", color: "#fff", textAlign: "right",
               margin: "18px 0 10px", letterSpacing: ".2px",
             }}>
               Arabic Light Academy
@@ -99,8 +94,8 @@ export default function Home() {
               ابدأ رحلتك مع العربية والقرآن من المستوى الصحيح
             </p>
             <div style={{
-              display: "flex", flexDirection: "column", gap: 12,
-              maxWidth: 340, marginTop: 26,
+              display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 12,
+              marginTop: 26,
             }}>
               <Link href="/courses" className="btn amber"
                 style={{ background: ORANGE, borderColor: ORANGE, fontSize: 16, padding: "13px 24px" }}>
@@ -117,13 +112,13 @@ export default function Home() {
           </div>
           <div style={{ flex: "1 1 360px", minWidth: 280, display: "grid", placeItems: "center" }}>
             <div style={{
-              width: "min(420px,100%)", aspectRatio: "4/5", overflow: "hidden",
-              borderRadius: "999px 999px 24px 24px",
+              width: "min(560px,100%)", aspectRatio: "16/10", overflow: "hidden",
+              borderRadius: 24,
               border: "6px solid rgba(255,255,255,.16)",
               boxShadow: "0 24px 50px rgba(0,0,0,.35)", background: BROWN,
             }}>
               <img
-                src={img("photo-1588196749597-9ff075ee6b5b", 900)}
+                src={img("teacher")}
                 alt="حصة مباشرة عبر الإنترنت لتعليم العربية والقرآن"
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
               />
@@ -135,16 +130,6 @@ export default function Home() {
       {/* ===== 2) من نحن ===== */}
       <section className="block" style={{ background: "#fff" }}>
         <div className="wrap" style={{ display: "flex", gap: 44, alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 380px", minWidth: 280 }}>
-            <img
-              src={img("photo-1522202176988-66273c2fd55f", 1000)}
-              alt="طلاب يتعلمون العربية عبر الإنترنت"
-              style={{
-                width: "100%", height: 340, objectFit: "cover", display: "block",
-                borderRadius: 24, boxShadow: "0 14px 34px rgba(74,42,24,.16)",
-              }}
-            />
-          </div>
           <div style={{ flex: "1 1 420px", minWidth: 280 }}>
             <h2 style={{ fontSize: "clamp(26px,3.4vw,32px)", color: BROWN_D, margin: "0 0 12px" }}>من نحن</h2>
             <p className="mut" style={{ fontSize: 16.5, lineHeight: 2, margin: "0 0 12px" }}>
@@ -160,35 +145,47 @@ export default function Home() {
               تعرّف علينا أكثر ←
             </Link>
           </div>
+          <div style={{ flex: "1 1 380px", minWidth: 280 }}>
+            <img
+              src={img("student")}
+              alt="طلاب يتعلمون العربية عبر الإنترنت"
+              style={{
+                width: "100%", height: 340, objectFit: "cover", display: "block",
+                borderRadius: 24, boxShadow: "0 14px 34px rgba(74,42,24,.16)",
+              }}
+            />
+          </div>
         </div>
       </section>
 
       {/* ===== 3) برامجنا التعليمية ===== */}
-      <section className="block" id="programs" style={{ background: CREAM }}>
+      <section className="block" id="programs" style={{ background: `linear-gradient(135deg, ${BROWN_D} 0%, ${BROWN} 100%)` }}>
         <div className="wrap">
-          <SectionHead title="برامجنا التعليمية"
-            sub="برامج متدرجة في العربية والقرآن الكريم والتجويد والدراسات الإسلامية" />
+          <div style={{ textAlign: "center", marginBottom: 34 }}>
+            <h2 style={{ fontSize: "clamp(28px,3.6vw,36px)", color: "#fff", margin: "0 0 8px" }}>برامجنا التعليمية</h2>
+            <p style={{ color: "#F3E2C7", fontSize: 16.5, lineHeight: 1.9, margin: 0 }}>
+              برامج متدرجة في اللغة العربية والقرآن والتجويد والدراسات الإسلامية وبرامج الأطفال
+            </p>
+          </div>
           <div className="grid g4">
             {PROGRAMS.map((p) => (
-              <article className="card" key={p.title} style={{ padding: 0, overflow: "hidden" }}>
-                <img src={p.photo} alt={p.title}
-                  style={{ width: "100%", height: 150, objectFit: "cover", display: "block" }} />
-                <div style={{ padding: "18px 20px 20px" }}>
-                  <div className="row" style={{ gap: 10, marginBottom: 8 }}>
-                    <span style={{
-                      width: 40, height: 40, borderRadius: "50%", flexShrink: 0,
-                      background: "#FDEBD7", color: ORANGE, display: "grid", placeItems: "center",
-                    }}>
-                      <Icon name={p.icon} size={20} />
-                    </span>
-                    <h3 style={{ color: BROWN_D, margin: 0, fontSize: 19 }}>{p.title}</h3>
-                  </div>
-                  <p className="mut" style={{ lineHeight: 1.9, margin: "0 0 12px", fontSize: 14.5 }}>{p.desc}</p>
-                  <Link href={`/courses?cat=${encodeURIComponent(p.cat)}`}
-                    style={{ color: ORANGE, fontWeight: 800, fontSize: 14.5 }}>
-                    استكشف الدورات ←
-                  </Link>
-                </div>
+              <article key={p.title} style={{
+                background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.18)",
+                borderRadius: 18, padding: "28px 24px", textAlign: "center",
+              }}>
+                <span style={{
+                  width: 62, height: 62, margin: "0 auto 16px", borderRadius: "50%",
+                  background: "rgba(230,126,34,.18)", color: "#F39C4A",
+                  display: "grid", placeItems: "center",
+                }}>
+                  <Icon name={p.icon} size={29} />
+                </span>
+                <h3 style={{ color: "#fff", margin: "0 0 10px", fontSize: 20 }}>{p.title}</h3>
+                <p style={{ color: "#EAD9C2", lineHeight: 1.95, margin: "0 0 14px", fontSize: 14.5 }}>{p.desc}</p>
+                <Link href={`/courses?cat=${encodeURIComponent(p.cat)}`}
+                  style={{ color: "#F39C4A", fontWeight: 800, fontSize: 14.5 }}>
+                  استكشف الدورات ←
+                </Link>
               </article>
             ))}
           </div>
@@ -224,7 +221,7 @@ export default function Home() {
             <Link href="/courses" style={{ color: ORANGE, fontWeight: 800 }}>كل الدورات ←</Link>
           </div>
           {featured.length ? (
-            <div className="grid g4">
+            <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(262px,1fr))" }}>
               {featured.map((c: any) => <CourseCard key={c.id} c={c} />)}
             </div>
           ) : (
@@ -290,10 +287,13 @@ export default function Home() {
                   style={{ flex: "1 1 260px", maxWidth: 380 }} />
                 <button className="btn amber"
                   style={{ background: ORANGE, borderColor: ORANGE, fontSize: 16, padding: "12px 28px" }}>
-                  اشترك
+                  اشترك الآن
                 </button>
               </form>
             )}
+            <p className="mut" style={{ fontSize: 13.5, margin: "16px 0 0" }}>
+              نحترم خصوصيتك، ولن نشارك بريدك الإلكتروني مع أي طرف ثالث. يمكنك إلغاء الاشتراك في أي وقت.
+            </p>
           </div>
         </div>
       </section>

@@ -16,7 +16,7 @@ export default function Contact() {
 
   const cards: [string, string, React.ReactNode][] = [
     ["mail", "البريد الإلكتروني",
-      <a href={`mailto:${ADMIN_EMAIL}`} dir="ltr" style={{ color: ORANGE, fontWeight: 800, wordBreak: "break-all" }}>{ADMIN_EMAIL}</a>],
+      <a href={`mailto:${ADMIN_EMAIL}`} dir="ltr" className="email-nowrap" style={{ color: ORANGE, fontWeight: 800 }}>{ADMIN_EMAIL}</a>],
     ["phone", "واتساب", "راسلنا عبر واتساب لحجز الدرس التجريبي المجاني والاستفسار عن المواعيد والأسعار."],
     ["clock", "ساعات العمل", "يوميًا من 9 صباحًا إلى 9 مساءً بتوقيت القاهرة."],
     ["globe", "التعليم عن بُعد", "حصص مباشرة عبر الإنترنت لجميع دول العالم وكل المناطق الزمنية."],
@@ -24,11 +24,11 @@ export default function Contact() {
 
   return (
     <>
-      <section style={{ background: CREAM, padding: "52px 0 46px", borderBottom: "1px solid #F0E4D2", textAlign: "center" }}>
-        <div className="wrap" style={{ maxWidth: 760 }}>
-          <h1 style={{ color: BROWN, fontSize: 36, margin: "0 0 8px" }}>تواصل معنا</h1>
-          <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, margin: "0 auto 14px" }} />
-          <p className="mut" style={{ margin: 0, lineHeight: 2, fontSize: 17 }}>
+      <section className="page-hero">
+        <div className="wrap">
+          <h1>تواصل معنا</h1>
+          <div className="hero-rule" />
+          <p>
             استفسار عن دورة أو حصة تجريبية أو طرق الدفع؟ راسلنا وسنرد عليك
             خلال يوم عمل واحد بإذن الله.
           </p>
@@ -128,7 +128,7 @@ export default function Contact() {
             <div style={{ borderTop: "1px solid #F0E4D2", marginTop: 18, paddingTop: 16 }}>
               <p className="mut" style={{ margin: 0, lineHeight: 1.95 }}>
                 بريد الإدارة:{" "}
-                <a href={`mailto:${ADMIN_EMAIL}`} dir="ltr" style={{ color: ORANGE, fontWeight: 800, wordBreak: "break-all" }}>{ADMIN_EMAIL}</a>
+                <a href={`mailto:${ADMIN_EMAIL}`} dir="ltr" className="email-nowrap" style={{ color: ORANGE, fontWeight: 800 }}>{ADMIN_EMAIL}</a>
               </p>
               <p className="mut" style={{ margin: "6px 0 0", lineHeight: 1.95 }}>
                 ساعات العمل: يوميًا من 9 صباحًا إلى 9 مساءً بتوقيت القاهرة.

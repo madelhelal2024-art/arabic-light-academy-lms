@@ -5,7 +5,7 @@ import { blogPosts } from "@/lib/seed";
 import { Icon } from "@/components/ui";
 
 const BROWN = "#4A2A18", BROWN2 = "#6B3A1F", ORANGE = "#E67E22", CREAM = "#FDF6EC";
-const PER_PAGE = 9;
+const PER_PAGE = 6;
 
 const fmtDate = (d: string) =>
   new Date(d + "T00:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });

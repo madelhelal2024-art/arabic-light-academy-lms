@@ -5,8 +5,7 @@ import { useStore } from "@/lib/store";
 import { CourseCard, Icon } from "@/components/ui";
 
 const BROWN_D = "#4A2A18", BROWN = "#6B3A1F", ORANGE = "#E67E22", CREAM = "#FDF6EC";
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?auto=format&fit=crop&w=1000&q=80";
+const FALLBACK_IMG = "/images/teacher.jpg";
 
 const toSeconds = (d: any) => {
   const parts = String(d || "").split(":").map((n) => parseInt(n, 10) || 0);
@@ -105,12 +104,32 @@ export default function CourseDetail() {
                 {descEn}
               </p>
             )}
-            {(c.durationLabel || totalLessons > 0) && (
-              <p className="row" style={{ gap: 8, margin: "0 0 22px", color: "#F3E2C7", fontSize: 14.5 }}>
-                <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="clock" size={17} /></span>
-                {c.durationLabel || `${units.length} وحدات · ${totalLessons} درسًا`}
-              </p>
-            )}
+            <div className="row" style={{ gap: "10px 22px", margin: "0 0 22px", color: "#F3E2C7", fontSize: 14.5, fontWeight: 700 }}>
+              {c.durationLabel && (
+                <span className="row" style={{ gap: 7 }}>
+                  <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="clock" size={17} /></span>
+                  <span dir="ltr">{c.durationLabel}</span>
+                </span>
+              )}
+              <span className="row" style={{ gap: 7 }}>
+                <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="play" size={17} /></span>
+                {c.lessonsCount || totalLessons} درسًا
+              </span>
+              <span className="row" style={{ gap: 7 }}>
+                <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="cap" size={17} /></span>
+                <span dir="ltr">Arabic Light Academy</span>
+              </span>
+              {c.level && (
+                <span className="row" style={{ gap: 7 }}>
+                  <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="chart" size={17} /></span>
+                  {c.level}
+                </span>
+              )}
+              <span className="row" style={{ gap: 7 }}>
+                <span style={{ display: "inline-flex", color: ORANGE }}><Icon name="globe" size={17} /></span>
+                العربية / English
+              </span>
+            </div>
             <div className="row" style={{ gap: 22 }}>
               <span dir="ltr" style={{ fontSize: 32, fontWeight: 900, color: "#fff" }}>
                 {price} <span style={{ fontSize: 17, fontWeight: 800, color: "#F3E2C7" }}>USD</span>
@@ -131,17 +150,7 @@ export default function CourseDetail() {
           {descEn && (
             <p dir="ltr" style={{ textAlign: "left", lineHeight: 1.95, margin: "0 0 12px" }}>{descEn}</p>
           )}
-          {c.desc && (
-            <p className="mut" style={{ lineHeight: 2, margin: 0 }}>{c.desc}</p>
-          )}
-          {Array.isArray(c.requirements) && c.requirements.length > 0 && (
-            <>
-              <h3 style={{ color: BROWN_D, fontSize: 18, margin: "22px 0 10px" }}>متطلبات الدورة</h3>
-              <ul style={{ margin: 0, paddingInlineStart: 20, lineHeight: 2.05 }}>
-                {c.requirements.map((r: string) => <li key={r}>{r}</li>)}
-              </ul>
-            </>
-          )}
+
         </div>
 
         {/* ===== ماذا ستتعلم؟ ===== */}
@@ -167,7 +176,7 @@ export default function CourseDetail() {
             <div className="row between" style={{ marginBottom: 8 }}>
               <h2 style={{ fontSize: 26, color: BROWN_D, margin: 0 }}>منهج الدورة</h2>
               <span className="mut" style={{ fontSize: 14.5 }}>
-                {units.length} وحدات · {totalLessons} درسًا
+                {units.length} أقسام · {totalLessons} درسًا
               </span>
             </div>
             {units.map((u: any, ui: number) => {

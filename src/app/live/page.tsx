@@ -3,10 +3,11 @@ import { useState } from "react";
 import { Icon } from "@/components/ui";
 
 const BROWN_D = "#4A2A18", BROWN = "#6B3A1F", ORANGE = "#E67E22";
-const CHIPS = ["الكل", "مجاني", "مدفوع"];
+const CHIPS = ["الكل", "العربية", "القرآن", "التجويد", "الدراسات الإسلامية", "الأطفال", "مجاني", "مدفوع"];
 
 export default function Live() {
   const [filter, setFilter] = useState("الكل");
+  const [q, setQ] = useState("");
 
   return (
     <>
@@ -23,6 +24,15 @@ export default function Live() {
       </section>
 
       <div className="wrap" style={{ paddingTop: 30, paddingBottom: 60 }}>
+        <div className="row" style={{ marginBottom: 16 }}>
+          <input value={q} onChange={(e) => setQ(e.target.value)}
+            placeholder="ابحث عن جلسة..." aria-label="ابحث عن جلسة"
+            style={{ flex: "1 1 260px" }} />
+          <select aria-label="ترتيب الجلسات" style={{ width: 210, flex: "0 1 210px" }}>
+            <option>الأقرب موعدًا</option>
+            <option>الأحدث</option>
+          </select>
+        </div>
         <div className="row" style={{ gap: 8, marginBottom: 26 }}>
           {CHIPS.map((c) => {
             const on = filter === c;
@@ -41,6 +51,9 @@ export default function Live() {
           })}
         </div>
 
+        <p className="mut" style={{ fontSize: 14.5, margin: "0 0 18px" }}>
+          عرض 0 من 0 جلسة{filter !== "الكل" ? ` في تصنيف ${filter}` : ""}{q ? ` لبحث «${q}»` : ""}
+        </p>
         <div className="card" style={{ textAlign: "center", padding: "56px 24px" }}>
           <span style={{ color: ORANGE, display: "inline-flex", marginBottom: 12 }}>
             <Icon name="calendar" size={44} />

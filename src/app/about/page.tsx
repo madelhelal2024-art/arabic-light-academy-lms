@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon, LogoMark } from "@/components/ui";
 
 const BROWN = "#4A2A18", BROWN2 = "#6B3A1F", ORANGE = "#E67E22", CREAM = "#FDF6EC";
-const HERO_IMG = "https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=1100&q=80";
+const HERO_IMG = "/images/quran.jpg";
 
 const VALUES: [string, string, string][] = [
   ["heart", "الإخلاص", "نعلّم العربية والقرآن ابتغاء وجه الله، ونجعل نفع الطالب مقدَّمًا على أي اعتبار آخر."],
@@ -19,25 +19,25 @@ const WHY: [string, string, string][] = [
   ["calendar", "حصص مباشرة مرنة", "حصص فردية أو مجموعات صغيرة بمواعيد تناسب وقتك ومنطقتك الزمنية أينما كنت."],
   ["users", "اهتمام شخصي بكل طالب", "خطة مخصصة تبدأ بدرس تجريبي مجاني وتقييم للمستوى، ومتابعة مستمرة للتقدم."],
   ["award", "اختبارات وشهادات إتمام", "قياس منتظم للتقدم، وشهادة إتمام برقم تحقق عند إنهاء كل دورة أو مستوى."],
-  ["wallet", "دفع سهل وآمن", "بطاقات بنكية وPayPal وتحويل بنكي، وفودافون كاش وفوري وأورانج كاش داخل مصر."],
+  ["heart", "بيئة تعليمية محفزة", "أجواء ودية مشجعة للكبار والأطفال، مع متابعة شخصية لكل طالب حتى يحقق هدفه."],
 ];
 
 export default function About() {
   return (
     <>
       {/* hero: text + photo */}
-      <section style={{ background: CREAM, padding: "56px 0 52px", borderBottom: "1px solid #F0E4D2" }}>
+      <section style={{ background: `linear-gradient(135deg, ${BROWN} 0%, ${BROWN2} 100%)`, padding: "56px 0 52px", color: "#FDF6EC" }}>
         <div className="wrap" style={{ display: "flex", gap: 40, alignItems: "center", flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 420px", minWidth: 280 }}>
             <span className="badge amber">Arabic Light Academy</span>
-            <h1 style={{ color: BROWN, fontSize: 36, margin: "12px 0 8px" }}>من نحن</h1>
+            <h1 style={{ color: "#fff", fontSize: 40, margin: "12px 0 8px" }}>من نحن</h1>
             <div style={{ width: 64, height: 4, borderRadius: 99, background: ORANGE, marginBottom: 16 }} />
-            <p style={{ lineHeight: 2.05, fontSize: 17, margin: 0 }}>
+            <p style={{ lineHeight: 2.05, fontSize: 17, margin: 0, color: "#F3E2C7" }}>
               أكاديمية أرابيك لايت منصة متخصصة في تعليم اللغة العربية والقرآن الكريم
               والتجويد والدراسات الإسلامية للكبار والأطفال، داخل الوطن العربي وخارجه،
               بحصص مباشرة عبر الإنترنت مع مدرسين ومدرسات متخصصين ومجازين.
             </p>
-            <p style={{ lineHeight: 2.05, fontSize: 17 }}>
+            <p style={{ lineHeight: 2.05, fontSize: 17, color: "#F3E2C7" }}>
               رسالتنا أن يفهم كل مسلم ما يتلوه في صلاته، وأن يتذوق جمال العربية بنور
               ووضوح. لذلك بنينا مسارات متدرجة تجمع بين الحصص المباشرة والدورات
               المسجلة والكتب والاختبارات وشهادات الإتمام، ونبدأ مع كل طالب بدرس
@@ -54,6 +54,18 @@ export default function About() {
           </div>
         </div>
       </section>
+
+      {/* stats */}
+      <div className="wrap" style={{ padding: "40px 20px 0" }}>
+        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", textAlign: "center" }}>
+          {[["25,000+", "طالب وطالبة"], ["40+", "دولة حول العالم"], ["50+", "مدرّس ومدرّسة مجازون"], ["4.9", "متوسط تقييم الطلاب"]].map(([n, l]) => (
+            <div className="card" key={l} style={{ padding: "26px 18px" }}>
+              <div dir="ltr" style={{ fontSize: 36, fontWeight: 900, color: ORANGE, lineHeight: 1.2 }}>{n}</div>
+              <div style={{ color: BROWN, fontWeight: 800, marginTop: 4 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* logo card */}
       <div className="wrap" style={{ padding: "44px 20px 6px" }}>
