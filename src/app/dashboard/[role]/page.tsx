@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore, courseProgress } from "@/lib/store";
 import { categories, seedBooks, seedLive, plans } from "@/lib/seed";
+import { meetingPath, newRoomSlug, sanitizeRoom } from "@/lib/meeting";
 import { Bars, CourseCard, inst } from "@/components/ui";
 
 const MENUS:any={
@@ -241,6 +242,7 @@ function Section({sec:rawSec,role,store,flash,setSec}:any){
  const {state}=store;
  const courses=state.courses;
  const [tab,setTab]=useState("all"); const [cq,setCq]=useState(""); const [sort,setSort]=useState("students");
+ const [roomTitle,setRoomTitle]=useState(""); const [createdRoom,setCreatedRoom]=useState<any>(null); const [joinCode,setJoinCode]=useState("");
  const ALIAS:any={manual:"payments",newlesson:"lessons",newquiz:"quizzes",newassign:"assignments",submissions:"assignments",
  addbook:"books",mybooks:"books",upcoming:"live",past:"live",activestudents:"students",myenrollments:"enrollments",
  sent:"messages",discussions:"messages",aiquiz:"ai",aiperf:"ai",analyticscourses:"analytics",analyticsstudents:"analytics",
@@ -536,12 +538,42 @@ function Section({sec:rawSec,role,store,flash,setSec}:any){
  {[["مريم خالد","العربية القرآنية من الصفر","72%","2026-12-02"],["يوسف أحمد","أحكام التجويد كاملة","45%","2026-12-05"],["حسن علي","العربية للأطفال — مستوى النجوم","90%","2026-12-08"],["سارة محمود","النحو الميسّر بالأمثلة القرآنية","18%","2026-12-11"]].map(([n,c,p,d])=>
  <tr key={n}><td><span className="row" style={{flexWrap:"nowrap"}}><Avatar name={n} size={32}/><b>{n}</b></span></td><td>{c}</td><td>{p}</td><td>{d}</td><td><span className="badge">نشط</span></td></tr>)}
  </tbody></table></div></>;
- if(sec==="live"||sec==="schedule")return <><h1> الحصص المباشرة</h1>
+ if(sec==="live"||sec==="schedule"){
+ const joinRoom=(room:string,title?:string)=>{window.location.href=meetingPath(room,title);};
+ const copyLink=async(room:string,title?:string)=>{const link=window.location.origin+meetingPath(room,title);
+  try{await navigator.clipboard.writeText(link);flash("تم نسخ رابط الدعوة — شاركه مع طلابك");}catch{window.prompt("انسخ رابط الدعوة:",link);}};
+ return <><h1> الحصص المباشرة وغرفة الاجتماع</h1>
+ <p className="mut">غرفة اجتماع مباشر بالصوت والصورة ومشاركة الشاشة عبر Jitsi Meet — تعمل فورًا بدون أي إعداد.</p>
+ {role!=="student"
+ ?<div className="card" style={{marginBottom:18}}><h3>إنشاء غرفة اجتماع جديدة</h3>
+  <p className="mut">اكتب عنوان الحصة وأنشئ غرفة خاصة بها، ثم شارك رابط الدعوة مع طلابك لينضموا مباشرة.</p>
+  <div className="row" style={{gap:10,flexWrap:"wrap"}}>
+  <input className="grow" style={{minWidth:220,padding:"11px 14px",borderRadius:12,border:"1.5px solid var(--line)",fontFamily:"inherit",fontSize:15}}
+   placeholder="عنوان الحصة — مثال: حلقة تصحيح تلاوة" value={roomTitle} onChange={e=>setRoomTitle(e.target.value)}/>
+  <button className="btn amber" onClick={()=>{const t=roomTitle.trim()||"حصة مباشرة";setCreatedRoom({room:newRoomSlug(t),title:t});flash("تم إنشاء غرفة الاجتماع");}}>
+  <Ico n="video"/> إنشاء الغرفة</button></div>
+  {createdRoom&&<div className="row" style={{gap:10,flexWrap:"wrap",marginTop:14,background:"var(--brown-soft)",borderRadius:12,padding:"12px 14px"}}>
+   <span className="grow"><b>{createdRoom.title}</b>
+   <span className="mut" dir="ltr" style={{display:"block",fontSize:13,textAlign:"right"}}>{typeof window!=="undefined"?window.location.origin:""}{meetingPath(createdRoom.room,createdRoom.title)}</span></span>
+   <button className="btn ghost small" onClick={()=>copyLink(createdRoom.room,createdRoom.title)}>نسخ رابط الدعوة</button>
+   <button className="btn small" onClick={()=>joinRoom(createdRoom.room,createdRoom.title)}><Ico n="video"/> بدء الحصة</button></div>}
+  </div>
+ :<div className="card" style={{marginBottom:18}}><h3>الانضمام برابط أو كود غرفة</h3>
+  <p className="mut">الصق رابط الدعوة الذي أرسله معلمك أو اكتب كود الغرفة، أو انضم لحصتك من القائمة بالأسفل.</p>
+  <div className="row" style={{gap:10,flexWrap:"wrap"}}>
+  <input className="grow" dir="ltr" style={{minWidth:220,padding:"11px 14px",borderRadius:12,border:"1.5px solid var(--line)",fontFamily:"inherit",fontSize:15,textAlign:"left"}}
+   placeholder="https://…/meeting/room-name" value={joinCode} onChange={e=>setJoinCode(e.target.value)}/>
+  <button className="btn amber" onClick={()=>{const v=joinCode.trim();if(!v){flash("الصق رابط الدعوة أو كود الغرفة أولًا");return;}
+   const m=v.match(/\/meeting\/([^/?#]+)/);joinRoom(sanitizeRoom(decodeURIComponent(m?m[1]:v)));}}>
+  <Ico n="video"/> انضم الآن</button></div></div>}
  <div className="grid g2">{seedLive.map(l=><div className="card row" key={l.id}><span className="ala-stat-ico" style={{background:"#fde8d7",color:"#b85c28"}}><Ico n="video" size={24}/></span>
  <span className="grow"><h3>{l.title}</h3><p className="mut">{l.instructor} · {l.when} · {l.joined}/{l.seats}</p></span>
- <button className="btn small" onClick={()=>flash(role==="student"?"تم حجز مقعدك، رابط الاجتماع في إشعاراتك":"رابط الاجتماع جاهز للنسخ (تجريبي)")}>
- {role==="student"?"احجز مقعدي":"بدء/رابط الحصة"}</button></div>)}</div>
- {role!=="student"&&<AddForm title="جدولة حصة جديدة" fields={["عنوان الحصة","التاريخ والوقت","عدد المقاعد","رابط الاجتماع"]} onAdd={()=>flash("تمت جدولة الحصة")}/>}</>;
+ <span className="row" style={{gap:8,flexWrap:"wrap"}}>
+ <button className="btn small" onClick={()=>joinRoom(`live-${l.id}`,l.title)}>
+ {role==="student"?"انضم الآن":role==="admin"?"دخول/مراقبة":"بدء الحصة"}</button>
+ {role!=="student"&&<button className="btn ghost small" onClick={()=>copyLink(`live-${l.id}`,l.title)}>نسخ الرابط</button>}
+ </span></div>)}</div>
+ {role!=="student"&&<AddForm title="جدولة حصة جديدة" fields={["عنوان الحصة","التاريخ والوقت","عدد المقاعد"]} onAdd={()=>flash("تمت جدولة الحصة — أنشئ غرفتها من الأعلى عند موعدها")}/>}</>;}
  if(sec==="reviews")return <><h1> التقييمات</h1>
  {[["مريم خالد","العربية القرآنية",5,"شرح رائع وأمثلة قرآنية جميلة."],["يوسف أحمد","التجويد",5,"تصحيح التلاوة غيّر قراءتي تمامًا."],["أم سارة","العربية للأطفال",4,"ابني يحب القصص والأنشطة."]].map(([n,c,s,t]:any)=>
  <div className="card" key={n} style={{marginBottom:12}}><b>{n}</b> · {c} · <Stars n={s}/><p className="mut">{t}</p>
